@@ -7,6 +7,13 @@ un **visor Shiny** propio.
 
 🔗 **Visor en vivo:** https://emilianogonzalez.shinyapps.io/elecciones-uruguay-circuitos/
 
+![Visor georreferenciado — lema ganador por local de votación, 2024](docs/img/01_mapa_nacional.png)
+
+Cada punto es un **local de votación**, coloreado por el lema más votado y
+dimensionado por habilitados. Zoom a Montevideo:
+
+![Detalle de Montevideo](docs/img/02_zoom_montevideo.png)
+
 ## Qué hay acá que no estaba
 
 | | Antes | Ahora |
