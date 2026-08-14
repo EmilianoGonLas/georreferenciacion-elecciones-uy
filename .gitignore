@@ -1,0 +1,38 @@
+# datos crudos pesados: se bajan del catalogo de datos abiertos
+raw/
+*.rar
+otros-delitos.csv
+*.shp
+*.dbf
+*.shx
+*.qix
+
+# checkpoints de geocodificacion (se regeneran, y pesan)
+geo_cache*.jsonl
+geocode_results*.jsonl
+
+# R
+.Rproj.user
+.Rhistory
+.RData
+.Ruserdata
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# sistema
+.DS_Store
+Thumbs.db
+
+# datos crudos de encuestas (pesados, se bajan de latinobarometro.org)
+Latinobarometro_*.xlsx
+Latinobarometro_*.pdf
+osm_*.json
+
+# .rds de runtime del visor: se regeneran desde los CSV (ver R/global.R), no se versionan
+R/data/*.rds
+
+# shinyapps / rsconnect (credenciales de deploy: NO versionar)
+rsconnect/

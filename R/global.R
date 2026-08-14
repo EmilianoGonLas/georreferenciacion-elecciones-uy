@@ -1,0 +1,233 @@
+# =============================================================================
+#  Elecciones Nacionales de Uruguay 2014 / 2019 / 2024 | Visor georreferenciado
+#  global.R : carga de datos y objetos compartidos entre ui y server
+# =============================================================================
+
+library(shiny)
+library(leaflet)
+library(dplyr)
+library(DT)
+library(scales)
+
+# --- Datos -------------------------------------------------------------------
+# Los CSV (salida analítica) se generan con los scripts de python de scripts/ y
+# se versionan. Para el runtime se prefiere el .rds comprimido: en el free tier
+# de shinyapps readRDS levanta en una fracción del tiempo y de la memoria que
+# read_csv de 14 MB. El .rds NO se versiona (es un derivado); si no está —p. ej.
+# en un clon recién bajado— se cae al CSV, así la app corre igual.
+leer_datos <- function(nombre) {
+  rds <- sprintf("data/%s.rds", nombre)
+  if (file.exists(rds)) return(readRDS(rds))
+  d <- readr::read_csv(sprintf("data/%s.csv", nombre), show_col_types = FALSE)
+  saveRDS(d, rds, compress = "xz")   # cachea el .rds para los próximos arranques
+  d
+}
+locales   <- leer_datos("locales_todos")
+circuitos <- leer_datos("circuitos_todos")
+
+ELECCIONES <- sort(unique(locales$Eleccion))
+
+# --- Lemas -------------------------------------------------------------------
+# La lista se deduce de las columnas Votos_*, y ademas se calcula que lemas se
+# presentaron en cada eleccion: en 2014 no existian Cabildo Abierto ni Identidad
+# Soberana, asi que el selector tiene que cambiar segun el anio.
+vote_cols <- grep("^Votos_", names(locales), value = TRUE)
+
+lemas_por_eleccion <- lapply(ELECCIONES, function(a) {
+  s <- colSums(locales[locales$Eleccion == a, vote_cols], na.rm = TRUE)
+  names(sort(s[s > 0], decreasing = TRUE))
+})
+names(lemas_por_eleccion) <- as.character(ELECCIONES)
+
+etiqueta_lema <- function(x) gsub("_", " ", sub("^Votos_", "", x))
+
+COLORES_LEMA <- c(
+  "Frente Amplio"               = "#1f4fa3",
+  "Partido Nacional"            = "#7fb3e8",
+  "Partido Colorado"            = "#d94f3d",
+  "Cabildo Abierto"             = "#f2b134",
+  "Identidad Soberana"          = "#5bb98c",
+  "Partido Independiente"       = "#8e6bbf",
+  "Partido de la Gente"         = "#e08214",
+  "Asamblea Popular"            = "#b03a5b",
+  "Ecologista Radical"          = "#6b8f3a",
+  "Verde Animalista"            = "#35978f",
+  "Partido Digital"             = "#00a3a3",
+  "Const Ambientalista"         = "#2f9e8f",
+  "Cambios Necesarios"          = "#9b7653",
+  "Avanzar Republicano"         = "#7a7a7a",
+  "Partido de los Trabajadores" = "#8c1c13"
+)
+color_lema <- function(x) unname(ifelse(is.na(x) | !(x %in% names(COLORES_LEMA)),
+                                        "#9e9e9e", COLORES_LEMA[x]))
+
+DEPARTAMENTOS <- sort(unique(locales$DepartamentoNombre[!is.na(locales$DepartamentoNombre)]))
+
+INDICADORES <- c(
+  "Participacion (votos propios / habilitados)" = "PctParticipacionPropios",
+  "Participacion (emitidos / habilitados)"      = "PctParticipacion",
+  "Voto en blanco (%)"                          = "PctEnBlanco",
+  "Voto anulado (%)"                            = "PctAnulados",
+  "Voto observado (%)"                          = "PctObservados",
+  "Margen del ganador (puntos)"                 = "MargenGanadorPct"
+)
+
+# Los plebiscitos por circuito solo estan publicados para 2024
+PLEBISCITOS <- c(
+  "SI al Art. 11 - allanamientos nocturnos" = "PctSiArt11",
+  "SI al Art. 67 - seguridad social"        = "PctSiArt67"
+)
+ELECCION_CON_PLEBISCITO <- 2024
+
+# --- Utilidades --------------------------------------------------------------
+
+fmt_n <- function(x) {
+  ifelse(is.na(x), "s/d",
+         format(round(as.numeric(x)), big.mark = ".", decimal.mark = ",",
+                scientific = FALSE, trim = TRUE))
+}
+fmt_pct <- function(x) {
+  ifelse(is.na(x), "s/d",
+         paste0(format(round(as.numeric(x), 1), nsmall = 1, decimal.mark = ",",
+                       trim = TRUE), "%"))
+}
+fmt_delta <- function(x) {
+  ifelse(is.na(x), "s/d",
+         paste0(ifelse(x > 0, "+", ""),
+                format(round(as.numeric(x), 1), nsmall = 1, decimal.mark = ",",
+                       trim = TRUE), " pp"))
+}
+
+radio_por_votos <- function(v) {
+  v <- ifelse(is.na(v) | v < 0, 0, v)
+  mx <- suppressWarnings(max(v, na.rm = TRUE))
+  if (!is.finite(mx) || mx <= 0) return(rep(5, length(v)))
+  scales::rescale(sqrt(v), to = c(3, 13), from = c(0, sqrt(mx)))
+}
+
+#' Limites robustos: los circuitos chicos producen porcentajes extremos que
+#' aplastan la escala de color. Se recortan los percentiles 2 y 98.
+limites_robustos <- function(v, p = 0.02) {
+  v <- v[is.finite(v)]
+  if (!length(v)) return(NULL)
+  lim <- unname(stats::quantile(v, c(p, 1 - p), na.rm = TRUE))
+  if (diff(lim) <= 0) lim <- range(v)
+  if (diff(lim) <= 0) lim <- lim + c(-1, 1)
+  round(lim, 1)
+}
+
+limites_simetricos <- function(v, centro, p = 0.02) {
+  lim <- limites_robustos(v, p)
+  if (is.null(lim)) return(NULL)
+  d <- max(abs(lim - centro))
+  round(c(centro - d, centro + d), 1)
+}
+
+rampa_lema <- function(lema_nombre) {
+  fin <- unname(ifelse(lema_nombre %in% names(COLORES_LEMA),
+                       COLORES_LEMA[lema_nombre], "#1f4fa3"))
+  c("#f7f7f7", fin)
+}
+
+RAMPA_DIVERGENTE <- c("#b35806", "#e08214", "#fdb863", "#f7f7f7",
+                      "#80cdc1", "#35978f", "#01665e")
+
+# Valor nacional de cada variable, por eleccion: centro de la escala relativa
+promedio_nacional <- local({
+  out <- list()
+  for (a in ELECCIONES) {
+    d <- locales[locales$Eleccion == a, ]
+    n <- list()
+    tot_val  <- sum(d$TotalVotosLemas, na.rm = TRUE)
+    tot_emi  <- sum(d$TotalVotosEmitidos, na.rm = TRUE)
+    tot_hab  <- sum(d$TotalHabilitados, na.rm = TRUE)
+    tot_nobs <- sum(d$TotalVotosNoObservados, na.rm = TRUE)
+    for (vc in vote_cols) {
+      n[[paste0("Pct_", sub("^Votos_", "", vc))]] <-
+        100 * sum(d[[vc]], na.rm = TRUE) / tot_val
+    }
+    n[["PctSiArt11"]] <- 100 * sum(d$SiArt11, na.rm = TRUE) / tot_nobs
+    n[["PctSiArt67"]] <- 100 * sum(d$SiArt67, na.rm = TRUE) / tot_nobs
+    n[["PctParticipacion"]] <- 100 * tot_emi / tot_hab
+    n[["PctParticipacionPropios"]] <-
+      100 * sum(d$TotalVotosNoObservados, na.rm = TRUE) / tot_hab
+    n[["PctEnBlanco"]] <- 100 * sum(d$TotalEnBlanco, na.rm = TRUE) / tot_emi
+    n[["PctAnulados"]] <- 100 * sum(d$TotalAnulados, na.rm = TRUE) / tot_emi
+    n[["PctObservados"]] <- 100 * sum(d$TotalVotosObservados, na.rm = TRUE) / tot_emi
+    n[["MargenGanadorPct"]] <- stats::median(d$MargenGanadorPct, na.rm = TRUE)
+    out[[as.character(a)]] <- lapply(n, function(x) round(x, 1))
+  }
+  out
+})
+
+DT_ES <- list(
+  processing = "Procesando...", lengthMenu = "Mostrar _MENU_ registros",
+  zeroRecords = "No se encontraron resultados",
+  emptyTable = "Ningun dato disponible en esta tabla",
+  info = "Mostrando _START_ a _END_ de _TOTAL_ registros",
+  infoEmpty = "Mostrando 0 a 0 de 0 registros",
+  infoFiltered = "(filtrado de un total de _MAX_ registros)",
+  search = "Buscar:", loadingRecords = "Cargando...",
+  paginate = list(first = "Primero", last = "Ultimo",
+                  `next` = "Siguiente", previous = "Anterior")
+)
+
+#' Popup con el detalle de un local
+popup_html <- function(d, lemas) {
+  pct_cols <- paste0("Pct_", sub("^Votos_", "", lemas))
+  etiquetas <- etiqueta_lema(lemas)
+
+  filas <- vapply(seq_len(nrow(d)), function(i) {
+    v <- unlist(d[i, lemas])
+    p <- unlist(d[i, pct_cols])
+    keep <- which(v > 0)
+    if (!length(keep)) return("<i>sin votos registrados</i>")
+    ord <- keep[order(-v[keep])]
+    paste0(
+      "<table style='border-collapse:collapse;font-size:11px;margin-top:4px'>",
+      paste0(
+        "<tr><td style='padding:1px 6px 1px 0'>",
+        "<span style='display:inline-block;width:9px;height:9px;background:",
+        color_lema(etiquetas[ord]), ";border-radius:2px'></span></td>",
+        "<td style='padding:1px 8px 1px 0'>", etiquetas[ord], "</td>",
+        "<td style='padding:1px 8px 1px 0;text-align:right'>", fmt_n(v[ord]), "</td>",
+        "<td style='padding:1px 0;text-align:right;color:#666'>", fmt_pct(p[ord]), "</td>",
+        "</tr>", collapse = ""),
+      "</table>")
+  }, character(1))
+
+  pleb <- if (all(d$Eleccion == ELECCION_CON_PLEBISCITO)) {
+    paste0("<hr style='margin:6px 0;border:0;border-top:1px solid #ddd'/>",
+           "<span style='font-size:11px'>SI Art. 11: <b>", fmt_pct(d$PctSiArt11),
+           "</b> &middot; SI Art. 67: <b>", fmt_pct(d$PctSiArt67), "</b></span><br/>")
+  } else ""
+
+  paste0(
+    "<div style='font-family:system-ui,sans-serif;font-size:12px;min-width:250px'>",
+    "<b>", d$NombreLocal, "</b> <span style='color:#888'>(", d$Eleccion, ")</span><br/>",
+    "<span style='color:#666'>", d$Localidad, ", ", d$DepartamentoNombre, "</span><br/>",
+    "<span style='color:#666'>Circuitos: ", d$CantidadCircuitos, "</span>",
+    "<hr style='margin:6px 0;border:0;border-top:1px solid #ddd'/>",
+    "Habilitados: <b>", fmt_n(d$TotalHabilitados), "</b> &middot; ",
+    "Emitidos: <b>", fmt_n(d$TotalVotosEmitidos), "</b><br/>",
+    "Participacion (propios): <b>", fmt_pct(d$PctParticipacionPropios), "</b><br/>",
+    "En blanco: ", fmt_pct(d$PctEnBlanco), " &middot; Anulados: ", fmt_pct(d$PctAnulados),
+    filas, pleb,
+    "<span style='font-size:10px;color:#888'>Precision de la coordenada: ",
+    d$Precision, "</span></div>")
+}
+
+#' Popup del modo comparacion entre dos elecciones
+popup_swing <- function(d, lema_lbl) {
+  paste0(
+    "<div style='font-family:system-ui,sans-serif;font-size:12px;min-width:230px'>",
+    "<b>", d$NombreLocal, "</b><br/>",
+    "<span style='color:#666'>", d$Localidad, ", ", d$DepartamentoNombre, "</span>",
+    "<hr style='margin:6px 0;border:0;border-top:1px solid #ddd'/>",
+    lema_lbl, "<br/>",
+    d$anio_a, ": <b>", fmt_pct(d$pct_a), "</b> &rarr; ",
+    d$anio_b, ": <b>", fmt_pct(d$pct_b), "</b><br/>",
+    "Cambio: <b>", fmt_delta(d$swing), "</b><br/>",
+    "<span style='font-size:11px;color:#666'>Habilitados ", d$anio_b, ": ",
+    fmt_n(d$hab_b), "</span></div>")
+}

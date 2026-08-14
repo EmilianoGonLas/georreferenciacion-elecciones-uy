@@ -1,0 +1,69 @@
+osm_id,nombre,military,landuse,lat,lng,fuerza,fuente,n_poligonos,Departamento
+w604983823,Regimiento de Caballería No. 10,,military,-30.4118879,-56.491318,ejercito,OSM,2,Artigas
+w635778401,,,military,-34.2916603,-55.9597316,sin_clasificar,OSM,1,Canelones
+w604689601,Batallón de Infantería Paracaidista Nº 14,barracks,military,-34.7534611,-56.0872524,ejercito,OSM,1,Canelones
+w1188278975,Brigada Aérea Gen. C. Berisso,,military,-34.8422292,-56.018935,aerea,OSM,1,Canelones
+w282362699,Escuela Militar,academy,military,-34.7446047,-56.096677,ejercito,OSM,1,Canelones
+w114359397,Escuela Militar de Aeronáutica,academy,military,-34.7476116,-55.9625609,aerea,OSM,1,Canelones
+r2469949,Escuela Técnica de Aeronáutica,,military,-34.8073775,-56.0425508,aerea,OSM,1,Canelones
+w396112765,Grupo de Artillería de Defensa Antiaérea Número 1,,military,-34.7272516,-55.8836372,aerea,OSM,1,Canelones
+w622463658,Prefectura de Atlántida,,military,-34.7795828,-55.7606469,armada,OSM,1,Canelones
+w118626003,Regimiento de Caballería N°6 - Atanasildo Suárez,,military,-34.2836526,-55.9626036,ejercito,OSM,1,Canelones
+n13829531203,Servicio de Veterinaria y Remonta,base,military,-34.8483771,-56.0373942,ejercito,OSM,3,Canelones
+n4065380290,Regimiento de Caballeria N°7,barracks,military,-32.5963823,-53.4082468,ejercito,OSM,1,Cerro Largo
+r6502974,Regimiento de Caballería Motorizada N°7 de Río Branco,,military,-32.6056696,-53.4069334,ejercito,OSM,1,Cerro Largo
+w1232529296,Regimiento de Caballería N° 9,barracks,military,-32.9196433,-54.9630211,ejercito,OSM,1,Cerro Largo
+w692931978,,,military,-34.4562856,-57.8284217,sin_clasificar,OSM,1,Colonia
+w240219525,"Batallón ""Oriental"" de Infantería Mecanizado No. 4",,military,-34.4615985,-57.8357008,ejercito,OSM,1,Colonia
+n11547195043,Destacamento Conchillas - Prefectura Nacional,base,military,-34.2061772,-58.0705629,armada,OSM,1,Colonia
+w606102116,Base Aérea Teniente 2do Mario Walter Parallada,,military,-33.3558896,-56.5069031,aerea,OSM,1,Durazno
+w1004402618,Brigada Blindada de Infantería N°5,,military,-33.3375159,-56.4830701,ejercito,OSM,1,Durazno
+w260801052,Cuartel Paso del Rey,,military,-33.3155732,-55.6021492,ejercito,OSM,1,Durazno
+r19220411,La Carolina,,military,-32.8651151,-56.2482306,sin_clasificar,OSM,1,Durazno
+r19528342,"Regimiento de Caballeria Blindado N°2 ""Teniente General Pablo Galarza""",,military,-33.3918238,-56.515699,ejercito,OSM,1,Durazno
+w300700266,,,military,-33.5164616,-56.8878331,sin_clasificar,OSM,1,Flores
+w659713829,Batallon de Ingenieros de Combate Nº 2,,military,-34.103285,-56.1816144,ejercito,OSM,1,Florida
+w659713832,Batallón de Ingenieros No. 2,barracks,military,-34.0980134,-56.1935374,ejercito,OSM,1,Florida
+w179044099,,,military,-34.3821083,-55.26904,sin_clasificar,OSM,1,Lavalleja
+w414498805,,,military,-34.3627492,-55.2530068,sin_clasificar,OSM,1,Lavalleja
+w1483801501,División de Ejercito IV,base,military,-34.3850526,-55.2726406,ejercito,OSM,1,Lavalleja
+n7009976902,Grupo de Artillería 105 mm.,barracks,military,-34.3787314,-55.2627204,ejercito,OSM,1,Lavalleja
+w232197088,Batallón de Ingenieros Nº4,,military,-34.8636999,-55.0864068,ejercito,OSM,1,Maldonado
+w246747167,Base Aérea Capitán Juan Manuel Boisso Lanza,airfield,military,-34.8116141,-56.1634035,aerea,OSM,1,Montevideo
+w1495935259,Base Naval de la Armada,,military,-34.9040852,-56.2151223,armada,OSM,1,Montevideo
+w457048768,"Batallón ""Libertad o Muerte"" de Comunicaciones",,military,-34.826914325,-56.193439875,ejercito,OSM,4,Montevideo
+w303488068,Batallón de Ingenieros N°1,,military,-34.8461295,-56.1673089,ejercito,OSM,1,Montevideo
+w1236485751,Batallón de Ingenieros de Construcciones 5,,military,-34.8324281,-56.1473603,ejercito,OSM,1,Montevideo
+w458739414,Blandengues de Artigas,,military,-34.8595081,-56.162121,ejercito,OSM,1,Montevideo
+w345610580,Brigada de Infantería N°1,base,military,-34.8146852,-56.0920522,ejercito,OSM,1,Montevideo
+w1006158910,Centro de Instruccion de la Armada,,military,-34.90981705,-56.21312845,armada,OSM,2,Montevideo
+w179389351,Comando General del Ejército,barracks,,-34.88156813333334,-56.16758333333333,ejercito,OSM,3,Montevideo
+w456376250,Escuela Naval,academy,military,-34.8822981,-56.0404453,armada,OSM,1,Montevideo
+w300055268,Grupo de Artillería,,military,-34.847022,-56.1802854,ejercito,OSM,1,Montevideo
+w300054530,Grupo de Artillería Nº 1,,military,-34.8610479,-56.2529092,ejercito,OSM,1,Montevideo
+w437452057,"Regimiento de Caballería Mecanizado N°4. Batallón ""24 de Abril"" de Infantería N°3",,military,-34.8029852,-56.1658209,ejercito,OSM,1,Montevideo
+w474882136,Unidad de Apoyo de Prefectura Nacional Naval,,military,-34.8904517,-56.2861026,armada,OSM,1,Montevideo
+w423728527,Batallón de Infantería Mecanizado Nº 8 General Artigas,,military,-32.2890801,-58.0679789,ejercito,OSM,1,Paysandú
+w377235257,,,military,-30.9222816,-55.5454876,sin_clasificar,OSM,1,Rivera
+w1226637663,,,military,-30.8975652,-55.564875,sin_clasificar,OSM,1,Rivera
+w1226637664,,,military,-30.8965433,-55.5596033,sin_clasificar,OSM,1,Rivera
+w399144360,Area Naval,naval_base,military,-34.6554213,-54.1513176,armada,OSM,1,Rocha
+w330451187,BN Mecanizada 12,,military,-34.4784312,-54.313885,sin_clasificar,OSM,1,Rocha
+r5996122,Base Naval,naval_base,military,-34.6566526,-54.1435735,armada,OSM,1,Rocha
+w254879963,Compañia San Migual,,military,-33.6831431,-53.5399867,sin_clasificar,OSM,1,Rocha
+n7096897473,,naval_base,military,-32.6662643,-58.1373529,armada,OSM,1,Río Negro
+w297960049,Batallón de Infantería Mecanizada Nº9,,military,-33.1244544,-58.3154066,ejercito,OSM,1,Río Negro
+w850458981,Prefectura Nacional Naval,,military,-32.9803215,-58.0620897,armada,OSM,1,Río Negro
+w428537483,Cuartel General Artigas,,military,-31.375573,-57.9612824,ejercito,OSM,1,Salto
+w1227450328,División de Ejército II,,military,-34.3406346,-56.7138684,ejercito,OSM,1,San José
+w1119442687,Granja Militar Batallón Infantería Mecanizado n° 6,,military,-34.32320675,-56.705622000000005,ejercito,OSM,2,San José
+w1200028386,,,military,-33.2610141,-58.0132138,sin_clasificar,OSM,1,Soriano
+w495891365,,,military,-32.8017402,-56.5062629,sin_clasificar,OSM,1,Tacuarembó
+w1312333783,,,military,-31.6844706,-55.9356304,sin_clasificar,OSM,1,Tacuarembó
+w495891364,"Grupo ""Las Piedras"" de Artilleria",,military,-32.8094904,-56.505742,ejercito,OSM,1,Tacuarembó
+w366329901,Batallón Nro. 10,barracks,military,-33.2416066,-54.3802697,ejercito,OSM,1,Treinta y Tres
+CEN_BELLA UNION,[centroide] BELLA UNION,,,-30.259082496755376,-57.59761383802648,ejercito,centroide de localidad,0,ARTIGAS
+CEN_LOS CERRILLO,[centroide] LOS CERRILLOS,,,-34.60657564830334,-56.3584813193138,ejercito,centroide de localidad,0,CANELONES
+CEN_ACEGUA,[centroide] ACEGUA,,,-31.87656585249331,-54.16714809027139,ejercito,centroide de localidad,0,CERRO LARGO
+CEN_MELO,[centroide] MELO,,,-32.368568473321986,-54.165452720213345,ejercito,centroide de localidad,0,CERRO LARGO
+CEN_VICHADERO,[centroide] VICHADERO,,,-31.779311072279828,-54.691898848601085,ejercito,centroide de localidad,0,RIVERA

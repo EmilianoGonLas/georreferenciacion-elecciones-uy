@@ -1,0 +1,81 @@
+division,unidad,localidad,departamento
+DE I,"Brigada ""General Eugenio Garzón"" de Infantería Nº 1",Montevideo,Montevideo
+DE I,"Batallón ""Florida"" de Infantería Nº 1",Montevideo,Montevideo
+DE I,"Batallón ""Resistencia"" de Infantería Mecanizado Nº 2",Montevideo,Montevideo
+DE I,Grupo de Escuadrones de Caballería Mecanizado Nº 1,Montevideo,Montevideo
+DE I,Brigada de Caballería Nº 3,Montevideo,Montevideo
+DE I,Regimiento de Caballería Mecanizado Nº 4 y C.I.B.M.A.C.,Montevideo,Montevideo
+DE I,"Batallón ""24 de Abril"" de Infantería Mecanizado Nº 3",Montevideo,Montevideo
+DE I,"Regimiento ""Tte. Cnel. Atanasildo Suárez"" de Caballería Mecanizado Nº 6",Toledo,Canelones
+DE I,"Grupo ""Brig. Gral. Manuel Oribe"" de Artillería 105 mm. Nº 1",Montevideo,Montevideo
+DE I,"Batallón ""Gral. de Div. Roberto P. Riverós"" de Ingenieros de Combate Nº 1",Montevideo,Montevideo
+DE II,"Brigada ""Gral. José de San Martín"" de Infantería Nº 2",Colonia del Sacramento,Colonia
+DE II,"Batallón ""Oriental"" de Infantería Nº 4",Colonia del Sacramento,Colonia
+DE II,"Batallón ""Asencio"" de Infantería Nº 5",Mercedes,Soriano
+DE II,"Batallón ""Capitán Manuel Artigas"" de Infantería Mecanizado Nº 6",San José de Mayo,San José
+DE II,Brigada de Infantería Nº 5,Durazno,Durazno
+DE II,Batallón de Infantería Blindado Nº 13,Durazno,Durazno
+DE II,Batallón de Infantería Mecanizado Nº 15,Florida,Florida
+DE II,"Regimiento ""Tte. Gral. Pablo Galarza"" de Caballería Blindado Nº 2",Durazno,Durazno
+DE II,"Escuadrón ""Sarandí del Yí""",Sarandí del Yí,Durazno
+DE II,"Grupo ""Éxodo del Pueblo Oriental"" de Artillería (AP) 122 mm Nº 2",Trinidad,Flores
+DE II,"Batallón ""Sarandí"" de Ingenieros de Combate Nº 2",Florida,Florida
+DE III,"Brigada ""Protector de los Pueblos Libres"" de Infantería Nº 3",Salto,Salto
+DE III,"Batallón ""Ituzaingó"" de Infantería Nº 7",Salto,Salto
+DE III,"Batallón ""Gral. Leandro Gómez"" de Infantería Mecanizado Nº 8",Paysandú,Paysandú
+DE III,"Batallón ""Rincón"" de Infantería Nº 9",Fray Bentos,Río Negro
+DE III,Brigada de Caballería Nº 1,Rivera,Rivera
+DE III,"Regimiento ""Brig. Gral. Fructuoso Rivera"" de Caballería Mecanizado Nº 3",Rivera,Rivera
+DE III,"Escuadrón ""Vichadero""",Vichadero,Rivera
+DE III,"Regimiento ""Misiones"" de Caballería Blindado Nº 5",Tacuarembó,Tacuarembó
+DE III,"Regimiento ""Guayabos"" de Caballería Mecanizado Nº 10",Artigas,Artigas
+DE III,"Escuadrón ""Bella Unión""",Bella Unión,Artigas
+DE III,"Grupo ""Las Piedras"" de Artillería (AP) 105 mm Nº 3",Paso de los Toros,Tacuarembó
+DE III,"Batallón ""Charrúa"" de Ingenieros de Combate Nº 3",Paso de los Toros,Tacuarembó
+DE IV,Brigada de Infantería Nº 4,Minas,Lavalleja
+DE IV,"Batallón ""Treinta y Tres Orientales"" de Infantería Nº 10",Treinta y Tres,Treinta y Tres
+DE IV,"Batallón ""Brig. Gral. Juan A. Lavalleja"" de Infantería Nº 11",Minas,Lavalleja
+DE IV,"Batallón ""Gral. Leonardo Olivera"" de Infantería Mecanizado Nº 12",Rocha,Rocha
+DE IV,Brigada de Caballería Nº 2,Melo,Cerro Largo
+DE IV,"Regimiento ""Gral. Aparicio Saravia"" de Caballería Mecanizado Nº 7",Río Branco,Cerro Largo
+DE IV,"Regimiento ""Patria"" de Caballería Blindado Nº 8",Melo,Cerro Largo
+DE IV,"Destacamento ""Aceguá""",Aceguá,Cerro Largo
+DE IV,"Regimiento ""Dragones Libertadores"" de Caballería Mecanizado Nº 9",Santa Clara de Olimar,Treinta y Tres
+DE IV,"Grupo ""Cruzada Libertadora de 1825"" de Artillería 105 mm. Nº 4",Minas,Lavalleja
+DE IV,"Batallón ""Gral. Celestino Bové"" de Ingenieros de Combate Nº 4",Laguna del Sauce,Maldonado
+Reserva,Batallón de Infantería Paracaidista Nº 14 y C.I.PP.OO.EE.E.,Toledo,Canelones
+Reserva,"Regimiento ""Blandengues de Artigas"" de Caballería Nº 1",Montevideo,Montevideo
+Reserva,Artillería de Ejército y C.I.A.C.A.,Montevideo,Montevideo
+Reserva,"Grupo ""Gral. de División Arq. Alfredo R. Campos"" de Artillería Nº 5",Montevideo,Montevideo
+Reserva,Grupo de Artillería de Defensa Antiaérea Nº 1,La Montañesa,Canelones
+Reserva,Brigada de Ingenieros Nº 1 y Escuela de Ingenieros del Ejército,Parque Franklin D. Roosevelt,Canelones
+Reserva,Batallón de Ingenieros de Construcciones Nº 5,Parque Franklin D. Roosevelt,Canelones
+Reserva,"Batallón ""Ansina"" de Ingenieros de Combate Nº 6",Parque Franklin D. Roosevelt,Canelones
+Reserva,Brigada de Comunicaciones Nº 1,Montevideo,Montevideo
+Reserva,"Batallón ""Libertad o Muerte"" de Comunicaciones Nº 1",Montevideo,Montevideo
+Reserva,"Batallón ""Jura de la Constitución"" de Comunicaciones Nº 2",Montevideo,Montevideo
+Institutos,Instituto Militar de Estudios Superiores,Montevideo,Montevideo
+Institutos,Instituto Militar de las Armas y Especialidades,Montevideo,Montevideo
+Institutos,Escuela de Educación Física y Tiro del Ejército,Montevideo,Montevideo
+Institutos,Campo Deportivo del Ejército,Montevideo,Montevideo
+Institutos,"Escuela ""Grito de Asencio"" de Equitación del Ejército",Montevideo,Montevideo
+Institutos,Escuela de Músicos del Ejército,Montevideo,Montevideo
+Institutos,Escuela Militar,Toledo,Canelones
+Institutos,"Liceo Militar ""General Artigas""",Montevideo,Montevideo
+Institutos,Liceo Militar Anexo Norte,Tacuarembó,Tacuarembó
+Institutos,Escuela de Comunicaciones del Ejército,Montevideo,Montevideo
+Logistica,Centro de Instrucción de Logística del Ejército,Montevideo,Montevideo
+Logistica,Servicio de Intendencia del Ejército,Montevideo,Montevideo
+Logistica,Servicio de Material y Armamento,Montevideo,Montevideo
+Logistica,Registro Nacional de Armas,Montevideo,Montevideo
+Logistica,Brigada de Explosivos,Montevideo,Montevideo
+Logistica,Planta Explosivos del S.M.A.,Florida,Florida
+Logistica,Servicio de Parques del Ejército,Santa Teresa,Rocha
+Logistica,Servicio de Veterinaria y Remonta,Parque Franklin D. Roosevelt,Canelones
+Logistica,"Campo Militar Nº 1 ""Los Cerrillos""",Los Cerrillos,Canelones
+Logistica,"Campo Militar Nº 2 ""Zapará""",Zapará,Tacuarembó
+Logistica,"Campo Militar Nº 3 ""Arerunguá""",Arerunguá,Salto
+Logistica,"Campo Militar Nº 4 ""Santa Teresa""",Santa Teresa,Rocha
+Logistica,Instituto Geográfico Militar,Montevideo,Montevideo
+Logistica,Servicio Sanitario del Ejército,Montevideo,Montevideo
+Logistica,Servicio de Transporte del Ejército,Montevideo,Montevideo

@@ -1,0 +1,109 @@
+Departamento,DepartamentoNombre,Localidad,NombreLocal,DireccionLocal,Latitud,Longitud,Precision,dist_depto_km,dist_otro_depto_km,depto_mas_cercano,dist_localidad_km,dist_vecino_km,severidad,motivos,LocalID
+LA,Lavalleja,AVERÍAS                                           ,ESCUELA Nº 3,RUTA 14 KM. 299,-33.61,-54.33,BAJA (centro de localidad),46.54,13.36,Rocha,,25.49,60,cae en territorio de otro departamento; punto aislado,e69465558062
+CO,Colonia,FLORENCIO SANCHEZ                                 ,ESCUELA Nº 93 - J.P.VARELA Y COLONIA,,-33.88,-57.37,ALTA (esquina),41.2,0.94,Soriano,,28.57,60,cae en territorio de otro departamento; punto aislado,c99c021d6b3a
+CA,Canelones,BOLÍVAR                                           ,ESCUELA N° 22,RUTA 7 KM 92,-34.22,-55.73,BAJA (centro de localidad),13.88,3.21,Florida,,13.61,50,cae en territorio de otro departamento,3f338354661a
+DU,Durazno,PUEBLO CENTENARIO                                 ,JARDIN INFANTE,,-32.83,-56.5,BAJA (centro de localidad),25.19,2.49,Tacuarembó,0.0,0.0,50,cae en territorio de otro departamento,99b1f855aa97
+DU,Durazno,CERRO CHATO                                       ,ESCUELA Nº 68,,-33.11,-55.13,BAJA (centro de localidad),51.65,16.81,Florida,,0.0,50,cae en territorio de otro departamento,171bfe50c0f6
+DU,Durazno,CERRO CHATO                                       ,JUNTA LOCAL,,-33.11,-55.13,BAJA (centro de localidad),51.65,16.81,Florida,,0.0,50,cae en territorio de otro departamento,4d63fb020cde
+DU,Durazno,PUEBLO CENTENARIO                                 ,GIMNASIO MUICIPAL,,-32.83,-56.5,BAJA (centro de localidad),25.19,2.49,Tacuarembó,0.0,0.0,50,cae en territorio de otro departamento,6f2c8be61f8a
+DU,Durazno,PUEBLO CENTENARIO                                 ,ESCUELA Nº 39,,-32.83,-56.5,BAJA (centro de localidad),25.19,2.49,Tacuarembó,0.0,0.0,50,cae en territorio de otro departamento,2ecf76840e39
+FD,Florida,FLORIDA,CASA DE LOS DEPORTES,18 DE JULIO ESQ. ANTONIO Mª FERNANDEZ,-34.06,-56.37,MEDIA (centro de calle),13.4,38.99,San José,14.74,0.0,43,lejos del resto de su localidad; coordenada compartida con otra localidad,333938eb5e57
+CA,Canelones,CANELONES                                         ,ESCUELA N° 110,BATLLE Y ORDÓÑEZ ESQUINA V. VARELA,-34.67,-56.13,ALTA (número de puerta),7.44,13.1,Montevideo,21.03,6.64,35,lejos del resto de su localidad,724be255d27d
+DU,Durazno,DURAZNO,SALA LAVALLEJA- BATLLE Y E. PIRIZ,,-33.24,-56.01,MEDIA (centro de calle),0.38,43.34,Florida,50.62,0.38,35,lejos del resto de su localidad,2422a5d79f91
+DU,Durazno,DURAZNO,ESCUELA Nº 2,MANUEL ORIBE Nº 805,-33.24,-56.01,ALTA (esquina),0.96,44.03,Florida,50.04,0.72,35,lejos del resto de su localidad,6ee50147c1c3
+FD,Florida,CASUPÁ                                            ,LICEO CASUPÁ-HERRERA ESQ. RODÓ,,-34.19,-55.73,MEDIA (centro de calle),1.04,16.91,Canelones,12.96,0.53,35,lejos del resto de su localidad,8cd82a306c04
+SO,Soriano,DOLORES                                           ,ESCUELA Nº 15,RUTA 96,-33.66,-58.25,ALTA (número de puerta),13.82,27.97,Colonia,14.8,12.17,35,lejos del resto de su localidad,41121068ab11
+TA,Tacuarembó,TACUAREMBÓ,IMPOSITIVA,18 DE JULIO Y J. SUÁREZ,-32.41,-56.18,ALTA (esquina),34.18,55.87,Durazno,79.09,0.47,35,lejos del resto de su localidad,f0be5576da9e
+DU,Durazno,DURAZNO,ESCUELA Nº 1-E. PIRIZ Nº 778,,-32.82,-55.85,ALTA (número de puerta),23.21,22.86,Tacuarembó,88.01,4.64,35,lejos del resto de su localidad,65906e2e0479
+SA,Salto,PASO CEMENTERIO                                   ,,P. CEMENTERIO - ESCUELA Nº44,-31.4,-56.74,BAJA (centro de localidad),42.21,74.44,Paysandú,,18.05,10,punto aislado,0e14795898ea
+SA,Salto,PUEBLO CAYETANO                                   ,,P. CAYETANO - ESCUELA Nº62,-31.24,-56.77,BAJA (centro de localidad),40.21,60.47,Artigas,,18.05,10,punto aislado,60f3c99a47b2
+CL,Cerro Largo,RAMÓN TRIGO                                       ,ESCUELA N° 83,,-32.34,-54.64,BAJA (centro de localidad),28.56,58.27,Tacuarembó,,19.98,10,punto aislado,173533fe19ed
+CL,Cerro Largo,BARRIO LA ESPERANZA                               ,ESCUELA N° 55,,-32.92,-54.98,BAJA (centro de localidad),46.07,24.9,Treinta y Tres,,22.23,10,punto aislado,7188d23d5cd0
+CL,Cerro Largo,EL CORDOBÉS                                       ,ESCUELA N° 134,,-32.59,-55.21,MEDIA (centro de calle),50.36,41.49,Durazno,,28.71,10,punto aislado,9e8d0f525d8b
+AR,Artigas,PASO FARIAS                                       ,ESCUELA 60,,-30.48,-57.13,BAJA (centro de localidad),30.36,71.33,Salto,,25.92,10,punto aislado,9ff4d8ad2cb3
+AR,Artigas,DIEGO LAMAS                                       ,ESCUELA 35,,-30.76,-57.05,BAJA (centro de localidad),26.48,60.26,Salto,,21.5,10,punto aislado,dd770d0b6f9e
+AR,Artigas,RINC.DE PACHECO                                   ,ESCUELA 46,,-30.7,-56.16,BAJA (centro de localidad),44.12,61.06,Rivera,,42.69,10,punto aislado,81802ee3d895
+AR,Artigas,COLONIA PALMA                                     ,ESCUELA 39,,-30.58,-57.68,BAJA (centro de localidad),28.44,24.63,Salto,,28.44,10,punto aislado,ea5863d68166
+SA,Salto,TERMAS DEL ARAPEY                                 ,,TERMAS DEL ARAPEY - ESCUELA Nº58,-30.94,-57.52,BAJA (centro de localidad),29.86,31.1,Artigas,,17.23,10,punto aislado,a8c0cd6613d2
+SA,Salto,COLONIA ITAPEBÍ                                   ,ESCUELA Nº21,RUTA 31 KM. 55,-31.34,-57.41,BAJA (centro de localidad),31.62,60.89,Paysandú,,20.58,10,punto aislado,b23bafe7ade1
+AR,Artigas,EST.CUARO                                         ,ESCUELA N°24,,-30.61,-56.9,BAJA (centro de localidad),22.77,77.82,Salto,,21.5,10,punto aislado,21ce71803200
+PA,Paysandú,PIEDRA SOLA                                       ,ESCUELA NRO. 49 PIEDRA SOLA,,-32.08,-56.31,BAJA (centro de localidad),49.68,38.03,Tacuarembó,,23.4,10,punto aislado,ac91b3250b72
+PA,Paysandú,CELESTINO - LA TENTACIÓN                          ,ESCUELA NRO. 50 CELESTINO - LA TENTACIÓN,,-32.49,-57.74,BAJA (centro de localidad),23.5,25.92,Río Negro,,15.45,10,punto aislado,f6bb29ce021b
+SA,Salto,PUEBLO QUINTANA                                   ,,P.QUINTANA - ESCUELA Nº20,-31.35,-56.39,BAJA (centro de localidad),43.53,54.81,Tacuarembó,,19.03,10,punto aislado,4cb59d0c9b66
+SA,Salto,CUCHILLA DE GIAVIYÚ                               ,,C. DE GUAVIYÚ - ESCUELA Nº52,-31.03,-56.63,BAJA (centro de localidad),41.85,50.65,Artigas,,26.5,10,punto aislado,0997e54e5dc1
+CL,Cerro Largo,LAGO MERÍN                                        ,SEDE UNIÓN DE VECINOS,,-32.74,-53.26,BAJA (centro de localidad),20.14,53.87,Treinta y Tres,,19.75,10,punto aislado,2e4a57d301ae
+CL,Cerro Largo,CRUZ DE PIEDRA                                    ,ESCUELA N° 24,,-32.84,-55.27,MEDIA (centro de calle),62.07,31.48,Treinta y Tres,,28.17,10,punto aislado,023463f64112
+RO,Rocha,PARALLÉ                                           ,ESCUELA GRANJA N° 42,,-34.22,-54.32,BAJA (centro de localidad),27.85,41.64,Maldonado,,21.12,10,punto aislado,6054a7900d98
+MA,Maldonado,LOS TALAS                                         ,ESCUELA Nº 67,,-34.09,-54.49,ALTA (número de puerta),55.84,24.07,Rocha,,27.86,10,punto aislado,cd4bebf3737b
+TT,Treinta y Tres,LA TAHONA                                         ,ESCUELA N° 22,,-33.22,-54.95,MEDIA (centro de calle),31.6,21.08,Florida,,15.04,10,punto aislado,9185a3193b54
+TT,Treinta y Tres,VALENTINES                                        ,ESCUELA N° 45,,-33.26,-55.1,BAJA (centro de localidad),40.08,16.94,Florida,,15.04,10,punto aislado,bbcf8a9d624c
+TT,Treinta y Tres,PUNTAS DEL PARAO                                  ,ESCUELA N° 8,,-32.73,-54.38,ALTA (esquina),42.06,27.11,Cerro Largo,,31.99,10,punto aislado,27f4e2899b3b
+TT,Treinta y Tres,ARROZAL 33                                        ,ESCUELA N° 60,,-33.04,-53.7,BAJA (centro de localidad),24.98,56.72,Cerro Largo,,20.75,10,punto aislado,676790e221d2
+CL,Cerro Largo,ARBOLITO                                          ,ESCUELA N° 35,,-32.61,-54.21,BAJA (centro de localidad),26.36,43.57,Treinta y Tres,,26.07,10,punto aislado,592bd5004fb4
+CL,Cerro Largo,LA MICAELA                                        ,ESCUELA N° 72,,-32.6,-53.89,BAJA (centro de localidad),35.02,37.23,Treinta y Tres,,23.61,10,punto aislado,542b2aabf466
+CL,Cerro Largo,PLÁCIDO ROSAS                                     ,ESCUELA N° 29,,-32.76,-53.72,ALTA (esquina),35.43,28.73,Treinta y Tres,,23.61,10,punto aislado,53057b95abb7
+TT,Treinta y Tres,MARIA ALBINA                                      ,ESCUELA N° 24,,-33.39,-54.68,BAJA (centro de localidad),31.6,39.57,Lavalleja,,29.06,10,punto aislado,d499bb1f5e8c
+LA,Lavalleja,POBL.ARAMENDÍA                                    ,ESCUELA Nº 41,RUTA 8 KM.234,-33.64,-54.62,BAJA (centro de localidad),28.1,38.15,Rocha,,17.3,10,punto aislado,b4326031e7d0
+LA,Lavalleja,PIRARAJÁ                                          ,ESCUELA Nº 9,18 DE JULIO,-33.74,-54.76,ALTA (número de puerta),33.54,51.49,Maldonado,,15.72,10,punto aislado,86059fb9992e
+LA,Lavalleja,ZAPICÁN                                           ,ESCUELA Nº 15 - EDUARDO FABINI,,-33.53,-54.94,MEDIA (centro de calle),37.86,37.86,Florida,,20.18,10,punto aislado,30c42991db3d
+LA,Lavalleja,ILLESCAS                                          ,"CLUB SOCIAL ILLESCAS, LAVALLEJA",,-33.61,-55.33,BAJA (centro de localidad),54.87,22.31,Florida,,23.34,10,punto aislado,cac26cca8cc7
+TA,Tacuarembó,CUCH.  DEL OMBÚ                                   ,ESCUELA N° 20,,-31.78,-55.69,BAJA (centro de localidad),25.9,47.64,Rivera,,21.84,10,punto aislado,4ec889f629aa
+TA,Tacuarembó,TAMBORES                                          ,ESCUELA N° 64,AV. DR. ALIPIO FERREIRA S/N,-31.88,-56.24,ALTA (número de puerta),29.23,52.78,Paysandú,,21.79,10,punto aislado,bd658d297e5c
+TA,Tacuarembó,BATOVÍ                                            ,ESCUELA N° 53,,-31.89,-55.96,BAJA (centro de localidad),17.46,73.24,Rivera,,17.03,10,punto aislado,70c430e964b7
+TA,Tacuarembó,CURTINA                                           ,ESCUELA N° 9,,-32.15,-56.11,BAJA (centro de localidad),32.43,56.75,Paysandú,,15.15,10,punto aislado,93f63b610599
+TA,Tacuarembó,PASO DE LOS NOVILLOS                              ,ESCUELA N° 22,,-31.97,-55.67,BAJA (centro de localidad),28.79,49.9,Rivera,,21.84,10,punto aislado,9ec75c6ae358
+SA,Salto,PUEBLO LAURELES                                   ,,P. LAURELES - ESCUELA Nº30,-31.5,-57.53,BAJA (centro de localidad),27.66,42.89,Paysandú,,21.17,10,punto aislado,a497df6597b0
+SA,Salto,PASO DEL PARQUE DEL DAYMÁN                        ,P. DEL PARQUE - SALÓN COMUNAL MEVIR,,-31.78,-57.04,BAJA (centro de localidad),57.44,42.98,Paysandú,,29.21,10,punto aislado,d8a27cb3baf6
+SA,Salto,PUNTAS DE VALENTÍN                                ,,P. DE VALENTÍN - ESCUELA Nº54,-31.5,-57.13,BAJA (centro de localidad),32.47,54.01,Paysandú,,24.97,10,punto aislado,6aa01c747dcd
+SA,Salto,CERROS DE VERA                                    ,,C. DE VERA - ESCUELA Nº25,-31.6,-56.81,BAJA (centro de localidad),48.65,61.44,Paysandú,,23.17,10,punto aislado,55626f64afd4
+SA,Salto,PUEBLO FERNÁNDEZ                                  ,,P. FERNÁNDEZ - ESCUELA Nº40,-31.18,-56.36,BAJA (centro de localidad),39.54,56.47,Rivera,,19.03,10,punto aislado,521e1dd4ba6c
+RN,Río Negro,ALGORTA                                           ,SALÓN COMUNAL ALGORTA,,-32.42,-57.39,BAJA (centro de localidad),37.38,19.29,Paysandú,,24.56,10,punto aislado,f78a7bee1f35
+PA,Paysandú,BELLA VISTA                                       ,ESCUELA NRO. 38 BELLA VISTA,,-31.66,-57.72,BAJA (centro de localidad),33.48,34.51,Salto,,15.73,10,punto aislado,8e9cdbad3eef
+FS,Flores,CERRO COLORADO                                    ,SALÓN COMUNAL - CERRO COLORADO,,-33.73,-56.8,BAJA (centro de localidad),24.57,43.48,Florida,,15.08,10,punto aislado,e1161277faf5
+FD,Florida,SAN GABRIEL                                       ,ESCUELA Nº 101 SAN GABRIEL,RUTA 56 Y 6,-34.04,-55.89,BAJA (centro de localidad),21.87,35.78,Canelones,,18.33,10,punto aislado,050ffcb772fb
+FD,Florida,TALITA                                            ,ESCUELA Nº 62 TALITA,RUTA 5 KM 100,-33.88,-56.02,MEDIA (centro de calle),24.01,56.77,Canelones,,18.62,10,punto aislado,fb953c6628af
+FD,Florida,POLANCO DEL YÍ                                    ,ESCUELA Nº 16 POLANCO DEL YÍ,RUTA 42 KM 49,-33.49,-56.16,BAJA (centro de localidad),30.62,31.3,Durazno,,20.54,10,punto aislado,4c3aadbd86a0
+FD,Florida,VALENTINES                                        ,ESCUELA Nº 41 VALENTINES,RUTA 7 KM 234.500 CAMINO AL MONZÓN,-33.26,-55.1,BAJA (centro de localidad),24.47,17.45,Treinta y Tres,,16.81,10,punto aislado,e0e9c9b92c4c
+SO,Soriano,EL PERDIDO                                        ,"ESCUELA Nº 22, EL PERDIDO",,-33.72,-57.26,BAJA (centro de localidad),19.02,31.24,Flores,,18.51,10,punto aislado,c46e44d17e10
+RN,Río Negro,SAUCE - SANCHEZ                                   ,SALON COMUNAL SAUCE,,-32.9,-57.74,BAJA (centro de localidad),23.98,45.12,Soriano,,20.22,10,punto aislado,390b618c6357
+PA,Paysandú,PASO CASTEL DE CORRALES                           ,ESCUELA NRO. 76 PASO CASTEL DE CORRALES,,-32.13,-56.72,MEDIA (centro de calle),33.89,58.95,Tacuarembó,,27.65,10,punto aislado,ea68dd0711fa
+SO,Soriano,PALO SOLO                                         ,"ESCUELA Nº 13, PALO SOLO",,-33.83,-58.02,BAJA (centro de localidad),22.15,28.29,Colonia,,16.43,10,punto aislado,450fc6daffd2
+RN,Río Negro,SARANDÍ DE NAVARRO                                ,ESCUELA Nº 16 SARANDI DE NAVARRO,,-32.55,-56.87,BAJA (centro de localidad),51.24,24.23,Paysandú,,27.53,10,punto aislado,43bd060f1177
+FS,Flores,ANDRESITO                                         ,ESCUELA N° 7 - ANDRESITO,,-33.17,-57.13,BAJA (centro de localidad),44.4,55.63,Soriano,,35.05,10,punto aislado,18ed604232da
+SJ,San José,CARRETA QUEMADA                                   ,SALON MEVIR RUTA 45. KM 107,,-34.17,-56.55,BAJA (centro de localidad),22.61,20.74,Florida,,21.3,10,punto aislado,3e6e645db239
+CO,Colonia,CUFRE                                             ,ESCUELA Nº 36,SARANDI S/N,-34.19,-57.1,ALTA (número de puerta),16.26,28.58,San José,,16.02,10,punto aislado,fda1449b2f1e
+RN,Río Negro,PASO LEOPOLDO                                     ,SALON SOCIAL COLONIA EL OMBÚ COLONIA EL OMBÚ,,-32.7,-57.44,MEDIA (centro de calle),17.91,43.64,Paysandú,,17.13,10,punto aislado,cc3f754a3ca7
+RN,Río Negro,PUEBLO GRECCO                                     ,ESCUELA Nº 4 PUEBLO GRECCO,,-32.82,-57.04,BAJA (centro de localidad),39.3,49.5,Tacuarembó,,34.35,10,punto aislado,96c5614d265c
+RN,Río Negro,BELLACO                                           ,SALON COMUNITARIO BELLACO,,-32.76,-57.88,BAJA (centro de localidad),23.72,43.87,Paysandú,,20.22,10,punto aislado,e7ac4551f93e
+TA,Tacuarembó,CARDOZO GRANDE                                    ,ESCUELA N° 10,,-32.65,-56.33,BAJA (centro de localidad),25.01,47.8,Durazno,,17.37,10,punto aislado,bee15302d811
+TA,Tacuarembó,CLARA                                             ,ESCUELA N° 58,,-32.22,-55.73,BAJA (centro de localidad),44.61,57.88,Durazno,,21.73,10,punto aislado,dca71bfac5a5
+TA,Tacuarembó,LOS CUADRADOS                                     ,ESCUELA N° 55,,-32.17,-55.96,MEDIA (centro de calle),34.18,71.72,Durazno,,15.15,10,punto aislado,e5732cd1dba8
+TA,Tacuarembó,PERALTA                                           ,ESCUELA N° 67,,-32.49,-56.35,BAJA (centro de localidad),37.7,52.68,Paysandú,,17.37,10,punto aislado,c5a1bda03f0a
+TA,Tacuarembó,PTA DE CINCO SAUCES                               ,ESCUELA N° 40,,-31.96,-55.04,BAJA (centro de localidad),39.94,38.45,Rivera,,19.45,10,punto aislado,eb9525de9989
+TA,Tacuarembó,PTA. DE CARRETERAS                                ,ESCUELA N° 116,,-32.08,-55.18,BAJA (centro de localidad),34.14,57.44,Rivera,,19.33,10,punto aislado,227bdf321c87
+TA,Tacuarembó,RINCON DE PEREIRA                                 ,ESCUELA N° 79,,-32.4,-55.29,BAJA (centro de localidad),45.69,46.93,Durazno,,35.76,10,punto aislado,0a1900245e8e
+LA,Lavalleja,EL SOLDADO                                        ,ESCUELA Nº 73,CNO.AL SOLDADO,-34.19,-55.38,MEDIA (centro de calle),22.85,27.31,Florida,,16.25,10,punto aislado,b846f7fe7ff8
+LA,Lavalleja,POLANCO                                           ,ESCUELA Nº 65,RUTA 108 KM. 175,-33.87,-55.12,BAJA (centro de localidad),37.01,43.26,Florida,,35.11,10,punto aislado,90142eface4b
+FS,Flores,ARENAL GRANDE                                     ,ESCUELA N° 36 - ARENAL GRANDE,,-33.48,-57.16,MEDIA (centro de calle),24.92,41.08,Soriano,,24.13,10,punto aislado,351b1e4f8bf2
+DU,Durazno,PUNTAS DE MALBAJAR                                ,ESCUELA Nº 69,,-32.97,-55.99,MEDIA (centro de calle),29.73,41.76,Tacuarembó,,15.35,10,punto aislado,1aa5ea3069d6
+DU,Durazno,COLONIA ROSELL Y RIUS                             ,ESCUELA Nº 47,,-33.18,-55.7,BAJA (centro de localidad),17.77,52.89,Florida,,17.77,10,punto aislado,a995872fdea8
+DU,Durazno,FELICIANO                                         ,ESCUELA Nº 50,,-33.19,-56.81,BAJA (centro de localidad),33.32,37.41,Flores,,31.74,10,punto aislado,280cd8a0e7f1
+LA,Lavalleja,POBLADO COLÓN                                     ,ESCUELA Nº 14 - AMILIVIA,,-33.88,-54.72,MEDIA (centro de calle),37.01,36.45,Maldonado,,15.72,10,punto aislado,494a33de5d58
+CA,Canelones,PIEDRAS DE AFILAR                                 ,"ESCUELA N° 159, R. INTERBALNEARIA KM 62",800 Y 18 DE JULIO,-34.73,-56.23,MEDIA (centro de calle),0.71,7.79,Montevideo,58.04,0.0,8,coordenada compartida con otra localidad,01751d3b8b98
+RO,Rocha,GARZÓN ARRIBA                                     ,ESCUELA Nº 90,,-34.58,-54.12,MEDIA (centro de calle),9.66,54.93,Maldonado,,0.0,8,coordenada compartida con otra localidad,7143bc3e0f25
+SA,Salto,CAMBARÁ DE ARAPEY                                 ,,C. DE ARAPEY - ESCUELA Nº41,-30.99,-56.22,MEDIA (centro de calle),59.73,48.39,Rivera,,0.0,8,coordenada compartida con otra localidad,ac49743ace93
+SA,Salto,SARANDÍ DE ARAPEY                                 ,,S. DE ARAPEY -ESCUELA Nº50,-30.99,-56.22,MEDIA (centro de calle),59.73,48.39,Rivera,,0.0,8,coordenada compartida con otra localidad,fd277b586284
+RV,Rivera,PASO DE LA ESTIVA                                 ,"ESCUELA N°111, J. ACOSTA-PASO DE LA ESTIVA",,-31.47,-54.96,MEDIA (centro de calle),0.71,77.31,Tacuarembó,0.71,0.0,8,coordenada compartida con otra localidad,fbbbec5c6263
+RV,Rivera,PASO DE LA CALERA                                 ,ESCUELA N°13,,-31.47,-54.96,MEDIA (centro de calle),0.71,77.31,Tacuarembó,,0.0,8,coordenada compartida con otra localidad,392e9a5e866a
+RV,Rivera,PASO LA PUENTE                                    ,ESCUELA N°11,,-31.47,-54.96,MEDIA (centro de calle),0.71,77.31,Tacuarembó,,0.0,8,coordenada compartida con otra localidad,615bed5b50a0
+CA,Canelones,LAS PIEDRAS OESTE                                 ,"LICEO N° 2, ""G. CABRERA""",ARTIGAS ENTRE 18 DE JULIO Y MASINI,-34.73,-56.23,MEDIA (centro de calle),0.71,7.79,Montevideo,,0.0,8,coordenada compartida con otra localidad,8081d94813b7
+RO,Rocha,GARZÓN ABAJO                                      ,ESCUELA Nº 63,,-34.58,-54.12,MEDIA (centro de calle),9.66,54.93,Maldonado,,0.0,8,coordenada compartida con otra localidad,82be7bfa85c7
+FD,Florida,VILLA VIEJA                                       ,ESCUELA Nº 25 VILLA VIEJA,RUTA 5 KM 102.500,-34.06,-56.37,MEDIA (centro de calle),13.4,38.99,San José,,0.0,8,coordenada compartida con otra localidad,1abe6c801f9e
+PA,Paysandú,ARROYO NEGRO                                      ,ESCUELA NRO. 46 ARROYO NEGRO,,-32.45,-57.59,MEDIA (centro de calle),36.08,28.0,Río Negro,,0.0,8,coordenada compartida con otra localidad,d5a10bd3c466
+FD,Florida,MANSAVILLAGRA                                     ,ESCUELA Nº 49 MANSAVILLAGRA,RUTA 41 KM 27,-33.62,-55.48,MEDIA (centro de calle),22.34,35.16,Durazno,,0.0,8,coordenada compartida con otra localidad,a48d6a57d2e4
+FD,Florida,PASO R. MANAVILLAGRA                              ,ESCUELA Nº 20 ILLESCAS,RUTA 7 KM 180,-33.62,-55.48,MEDIA (centro de calle),22.34,35.16,Durazno,,0.0,8,coordenada compartida con otra localidad,a497180ebfd1
+PA,Paysandú,ARROYO MALO                                       ,ESCUELA NRO. 30 ARROYO MALO,,-32.45,-57.59,MEDIA (centro de calle),36.08,28.0,Río Negro,,0.0,8,coordenada compartida con otra localidad,d47b7f9e5f2a
+RN,Río Negro,MOLLES DE PORRUA                                  ,ESCUELA Nº 4 PUEBLO GRECCO,,-32.7,-57.64,MEDIA (centro de calle),0.47,46.48,Paysandú,,0.0,8,coordenada compartida con otra localidad,c0023f359f82
+RN,Río Negro,ISLAS DE ARGUELLES                                ,ESCUELA Nº 16 SARANDI DE NAVARRO,,-32.7,-57.64,MEDIA (centro de calle),0.47,46.48,Paysandú,,0.0,8,coordenada compartida con otra localidad,e573a268b1f6
+SO,Soriano,LA CONCORDIA                                      ,"ESCUELA AGRARIA, LA CONCORDIA",,-33.61,-58.37,MEDIA (centro de calle),16.89,29.01,Colonia,,0.0,8,coordenada compartida con otra localidad,e06e6a6aa49c
+SO,Soriano,COLONIA LARRAÑAGA                                 ,"ESCUELA Nº 52, COLONIA LARRAÑAGA",,-33.61,-58.37,MEDIA (centro de calle),16.89,29.01,Colonia,,0.0,8,coordenada compartida con otra localidad,b421fedaf107
