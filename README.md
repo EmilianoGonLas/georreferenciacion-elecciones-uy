@@ -2,8 +2,7 @@
 
 Dataset **georreferenciado y verificado** de las tres elecciones nacionales
 uruguayas **por local de votación** (7.755 puntos, 886 locales presentes en las
-tres elecciones), con los scripts que lo construyen, dos informes de análisis y
-un **visor Shiny** propio.
+tres elecciones), con los scripts que lo construyen y un **visor Shiny** propio.
 
 🔗 **Visor en vivo:** https://emilianogonzalez.shinyapps.io/elecciones-uruguay-circuitos/
 
@@ -56,12 +55,10 @@ lemas se deduce de la columna `Eleccion` y de las columnas `Votos_*`.
 ## Estructura
 
 ```
-georreferenciacion/
 ├── R/            visor Shiny (global.R, ui.R, server.R) + data/ que consume
 ├── scripts/      construcción del dataset, geocodificación, control de calidad
-├── analisis/     cruce con criminalidad por seccional policial
-├── data/         salidas analíticas (maestro, largo, balotajes, reportes de QA)
-└── docs/         Excel de 2024, plan de trabajo, informe de Cabildo Abierto
+├── data/         salidas del dataset (maestro, largo, balotajes, reportes de QA)
+└── docs/         Excel de 2024 y plan de trabajo
 ```
 
 Los dos CSV que consume la app viven en `R/data/` para que el directorio sea
@@ -120,39 +117,7 @@ Reportes en `data/qa_*.csv` y en la hoja *Control geografico* del Excel.
 Los totales reproducen exactamente el escrutinio definitivo en las tres
 elecciones. El balotaje 2019 da 37.042 votos de diferencia, la cifra oficial.
 
-## Qué explica la geografía de Cabildo Abierto
-
-`analisis/` encadena tres pruebas sobre la irrupción de CA en 2019 (11,3% en su
-primera elección, 2,6% en la siguiente). Detalle en `analisis/README.md`.
-
-**El delito no la explica.** Cruce con las denuncias del Ministerio del Interior
-(2,5 M de registros desde 2013) por seccional policial en los 12 meses previos a
-cada elección, sobre la capa oficial de 280 seccionales: en niveles la
-correlación es negativa (−0,40 con el bloque de la coalición, ponderada por
-habilitados) por composición socioeconómica, y comparando cambio contra cambio se
-desvanece (r ≈ −0,01). → `docs/cabildo_abierto_2019_delito.html`
-
-**Tampoco a nivel individual.** Latinobarómetro 2024 (Uruguay, n = 1.200): ser
-víctima sube el punitivismo y el punitivismo va con el voto de derecha, pero el
-paso directo de víctima a voto de derecha es negativo (29% contra 46%).
-
-**La geografía militar sí.** La distancia al predio militar más cercano predice el
-voto a CA 2019 (coef. −2,15 sobre una media de 11,3%) con efecto fijo
-departamental, urbanidad y distancia a la capital como controles. Sobrevive a
-cuatro placebos institucionales, no existe en 2014 cuando CA no estaba en la
-boleta, persiste proporcionalmente en 2024, es específico del Ejército y aparece
-en 15 de 19 departamentos. Con errores estándar agrupados por localidad el EE pasa
-de 0,09 a 0,39 y el coeficiente sigue a más de cinco EE de cero; en un placebo
-espacial de 300 sorteos de cuarteles ficticios, ninguno lo alcanza.
-→ `docs/cabildo_abierto_cuarteles.html`
-
-Son asociaciones ecológicas: la unidad de análisis es el área, no la persona.
-
 ## Fuentes
 
 - Corte Electoral: planes circuitales, totales por CRV, desglose de votos y balotajes.
 - IDE Uruguay: servicio de direcciones geográficas.
-- Ministerio del Interior: delitos denunciados y capa de seccionales policiales.
-- Ejército Nacional: despliegue territorial.
-- OpenStreetMap: predios militares y equipamiento público (placebos).
-- Latinobarómetro 2024.
