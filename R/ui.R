@@ -42,6 +42,7 @@ fluidPage(
       radioButtons("modo", "Que pintar en el mapa",
                    choices = c("Lema ganador"     = "ganador",
                                "% de un lema"     = "lema",
+                               "Balotaje (2a vuelta)" = "balotaje",
                                "Plebiscitos 2024" = "plebiscito",
                                "Otro indicador"   = "indicador",
                                "Comparar dos elecciones" = "swing"),

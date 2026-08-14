@@ -44,10 +44,12 @@ shiny::runApp("R")
 El visor lee `R/data/*.rds` si están; si no (por ejemplo en un clon recién
 bajado), los genera desde los CSV versionados en el primer arranque.
 
-Modos: lema ganador · % de un lema · plebiscitos 2024 · participación y otros
-indicadores · **comparar dos elecciones** (swing del mismo local). Filtros por
-departamento, mínimo de habilitados y precisión de la coordenada. Tabla y ranking
-descargables.
+Modos: lema ganador · % de un lema · **balotaje (2ª vuelta)** · plebiscitos 2024 ·
+participación y otros indicadores · **comparar dos elecciones** (swing del mismo
+local). Filtros por departamento, mínimo de habilitados y precisión de la
+coordenada. Tabla y ranking descargables.
+
+![Balotaje 2024 por local — ganador de la segunda vuelta](docs/img/03_balotaje.png)
 
 La app no necesita cambios cuando cambian los datos: la lista de elecciones y de
 lemas se deduce de la columna `Eleccion` y de las columnas `Votos_*`.

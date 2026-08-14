@@ -94,6 +94,7 @@ function(input, output, session) {
     switch(input$modo,
            "ganador"    = NULL,
            "lema"       = paste0("Pct_", sub("^Votos_", "", input$lema)),
+           "balotaje"   = "PctBal_FA",
            "plebiscito" = input$pleb,
            "indicador"  = input$indicador,
            "swing"      = "swing")
@@ -103,6 +104,7 @@ function(input, output, session) {
     switch(input$modo,
            "ganador"    = "Lema ganador",
            "lema"       = paste0("% ", etiqueta_lema(input$lema)),
+           "balotaje"   = "% Frente Amplio (balotaje)",
            "plebiscito" = names(PLEBISCITOS)[PLEBISCITOS == input$pleb],
            "indicador"  = names(INDICADORES)[INDICADORES == input$indicador],
            "swing"      = paste0("Cambio ", etiqueta_lema(input$lema_swing),
@@ -123,6 +125,24 @@ function(input, output, session) {
         div(class = "kpi", div(class = "l", "Suben / bajan"),
             div(class = "v", paste0(sum(d$swing > 0, na.rm = TRUE), " / ",
                                     sum(d$swing < 0, na.rm = TRUE))))
+      ))
+    }
+    if (input$modo == "balotaje") {
+      d  <- datos()
+      fa <- sum(d$BalVotos_FA, na.rm = TRUE); pn <- sum(d$BalVotos_PN, na.rm = TRUE)
+      tot <- fa + pn
+      gan <- if (tot == 0) "s/d" else if (fa >= pn) "Frente Amplio" else "Partido Nacional"
+      return(tagList(
+        div(class = "kpi", div(class = "l", ifelse(input$nivel == "local", "Locales", "Circuitos")),
+            div(class = "v", fmt_n(nrow(d)))),
+        div(class = "kpi", div(class = "l", "Frente Amplio (balotaje)"),
+            div(class = "v", style = paste0("color:", color_lema("Frente Amplio")),
+                fmt_pct(ifelse(tot > 0, 100 * fa / tot, NA)))),
+        div(class = "kpi", div(class = "l", "Partido Nacional (balotaje)"),
+            div(class = "v", style = paste0("color:", color_lema("Partido Nacional")),
+                fmt_pct(ifelse(tot > 0, 100 * pn / tot, NA)))),
+        div(class = "kpi", div(class = "l", "Ganador balotaje"),
+            div(class = "v", style = paste0("color:", color_lema(gan)), gan))
       ))
     }
     d <- datos()
@@ -193,6 +213,13 @@ function(input, output, session) {
       proxy <- proxy |>
         addLegend("bottomright", colors = color_lema(presentes), labels = presentes,
                   title = paste0("Lema ganador ", input$eleccion), opacity = .9)
+    } else if (input$modo == "balotaje") {
+      cols <- color_lema(d$BalGanador)
+      presentes <- intersect(c("Frente Amplio", "Partido Nacional"),
+                             unique(d$BalGanador[!is.na(d$BalGanador)]))
+      proxy <- proxy |>
+        addLegend("bottomright", colors = color_lema(presentes), labels = presentes,
+                  title = paste0("Ganador balotaje ", input$eleccion), opacity = .9)
     } else {
       v <- d[[var]]
       if (all(is.na(v))) {
@@ -233,6 +260,8 @@ function(input, output, session) {
       if (input$nivel == "local") d$NombreLocal else paste0("Circuito ", d$CRV),
       " - ",
       if (input$modo == "ganador") ifelse(is.na(d$LemaGanador), "s/d", d$LemaGanador)
+      else if (input$modo == "balotaje")
+        paste0(ifelse(is.na(d$BalGanador), "s/d", d$BalGanador), " ", fmt_pct(d$PctBal_FA))
       else fmt_pct(d[[var]]))
 
     proxy |>
@@ -241,7 +270,7 @@ function(input, output, session) {
         radius = radios, color = "#333333", weight = .5, opacity = .6,
         fillColor = cols, fillOpacity = .85,
         label = etiquetas,
-        popup = popup_html(d, lem),
+        popup = if (input$modo == "balotaje") popup_balotaje(d) else popup_html(d, lem),
         popupOptions = popupOptions(maxWidth = 340))
   })
 
@@ -260,6 +289,21 @@ function(input, output, session) {
                        options = list(pageLength = 15, scrollX = TRUE, dom = "Bfrtip",
                                       buttons = c("copy", "csv"), language = DT_ES)) |>
                formatRound(grep("^%|Cambio", names(d), value = TRUE), 1))
+    }
+
+    if (input$modo == "balotaje") {
+      d <- datos()
+      cols_id <- if (input$nivel == "local") {
+        c("DepartamentoNombre", "Localidad", "NombreLocal", "CantidadCircuitos")
+      } else {
+        c("DepartamentoNombre", "CRV", "Localidad", "NombreLocal")
+      }
+      cols <- intersect(c(cols_id, "BalGanador", "PctBal_FA", "PctBal_PN",
+                          "BalMargen", "BalValidos"), names(d))
+      return(datatable(d[cols], rownames = FALSE, filter = "top", extensions = "Buttons",
+                       options = list(pageLength = 15, scrollX = TRUE, dom = "Bfrtip",
+                                      buttons = c("copy", "csv"), language = DT_ES)) |>
+               formatRound(grep("^PctBal|^BalMargen", cols, value = TRUE), 1))
     }
 
     d <- datos()

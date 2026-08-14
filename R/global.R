@@ -231,3 +231,26 @@ popup_swing <- function(d, lema_lbl) {
     "<span style='font-size:11px;color:#666'>Habilitados ", d$anio_b, ": ",
     fmt_n(d$hab_b), "</span></div>")
 }
+
+#' Popup del modo balotaje (2a vuelta): Frente Amplio vs Partido Nacional
+popup_balotaje <- function(d) {
+  fila <- function(lema, votos, pct) paste0(
+    "<tr><td style='padding:1px 8px 1px 0'><span style='display:inline-block;",
+    "width:9px;height:9px;background:", color_lema(lema), ";border-radius:2px'></span></td>",
+    "<td style='padding:1px 8px 1px 0'>", lema, "</td>",
+    "<td style='padding:1px 8px 1px 0;text-align:right'>", fmt_n(votos), "</td>",
+    "<td style='padding:1px 0;text-align:right;color:#666'>", fmt_pct(pct), "</td></tr>")
+  paste0(
+    "<div style='font-family:system-ui,sans-serif;font-size:12px;min-width:240px'>",
+    "<b>", d$NombreLocal, "</b> <span style='color:#888'>(balotaje ", d$Eleccion, ")</span><br/>",
+    "<span style='color:#666'>", d$Localidad, ", ", d$DepartamentoNombre, "</span>",
+    "<hr style='margin:6px 0;border:0;border-top:1px solid #ddd'/>",
+    "<table style='border-collapse:collapse;font-size:12px'>",
+    fila("Frente Amplio",    d$BalVotos_FA, d$PctBal_FA),
+    fila("Partido Nacional", d$BalVotos_PN, d$PctBal_PN),
+    "</table>",
+    "<hr style='margin:6px 0;border:0;border-top:1px solid #ddd'/>",
+    "Ganador: <b style='color:", color_lema(d$BalGanador), "'>",
+    ifelse(is.na(d$BalGanador), "s/d", d$BalGanador), "</b>",
+    " &middot; margen <b>", fmt_pct(d$BalMargen), "</b></div>")
+}
