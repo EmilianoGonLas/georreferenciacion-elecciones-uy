@@ -19,7 +19,7 @@ dimensionado por habilitados. Zoom a Montevideo:
 |---|---|---|
 | Coordenadas | por localidad / sector | **por local de votación**, 7.755 puntos |
 | Elecciones | 2014–2024 | 2014, 2019 y 2024 armonizadas en un solo esquema |
-| Comparación entre años | por partido y unidad geográfica | **por local físico**, id maestro estable |
+| Identificador de local | — | id maestro de local físico, estable entre elecciones |
 | Control de calidad de las coordenadas | — | 4 chequeos, con los errores corregidos |
 | Verificación contra el escrutinio oficial | — | exacta en las tres elecciones |
 
@@ -30,9 +30,11 @@ dimensionado por habilitados. Zoom a Montevideo:
 | Con coordenadas | 99,3% | 99,2% | 98,2% |
 | Lemas | 7 | 11 | 11 |
 
-**886 locales están en las tres elecciones.** Ese es el conjunto sobre el que se
-puede comparar el mismo lugar en el tiempo: los números de circuito se redibujan
-entre elecciones y no sirven para eso.
+**886 locales están en las tres elecciones** (mismo id maestro). El id sirve para
+reconocer el edificio, no para medir cambios de voto: los circuitos se redibujan
+y la asignación de votantes sigue el orden de la credencial, así que lo que se
+mueve entre locales puede ser composición del padrón y no cambio de preferencia.
+El dataset está pensado para ver la geografía del voto *dentro* de una elección.
 
 ## Correr el visor
 
@@ -45,8 +47,8 @@ El visor lee `R/data/*.rds` si están; si no (por ejemplo en un clon recién
 bajado), los genera desde los CSV versionados en el primer arranque.
 
 Modos: lema ganador · % de un lema · **balotaje (2ª vuelta)** · plebiscitos 2024 ·
-participación y otros indicadores · **comparar dos elecciones** (swing del mismo
-local). Filtros por departamento, mínimo de habilitados y precisión de la
+participación y otros indicadores · **comparar dos elecciones** (exploratorio,
+con la salvedad de arriba). Filtros por departamento, mínimo de habilitados y precisión de la
 coordenada. Tabla y ranking descargables.
 
 ![Balotaje 2024 por local — ganador de la segunda vuelta](docs/img/03_balotaje.png)
@@ -107,17 +109,23 @@ Reportes en `data/qa_*.csv` y en la hoja *Control geografico* del Excel.
 - **Los plebiscitos de 2014 y 2019 no están publicados por circuito.** Sólo 2024
   trae el SÍ desagregado. `TotalSoloSi` de los otros años **no** es el voto al SÍ:
   son los sobres que contenían únicamente esa hoja.
+- **Precisión de las coordenadas.** Entre 29% (2024) y 40% (2014, 2019) de los
+  locales están ubicados en el centro de su localidad (`Precision` = BAJA): varios
+  pueden compartir punto. Filtrar por `Precision` ALTA/MEDIA para análisis finos.
 - **Dos medidas de participación.** `PctParticipacion` supera el 100% en 90
   circuitos rurales que reciben muchos votos observados; para comparar entre
   circuitos usar `PctParticipacionPropios`.
 - **Porcentajes sobre votos válidos**, no sobre emitidos: el FA figura con 46,1%
-  en 2024, no con el 43,9% que suele citar la prensa. Las dos bases están en el
+  en 2024 (sobre el total por circuito), no con el 43,9% que suele citar la prensa. Las dos bases están en el
   Excel.
 
 ## Verificación
 
-Los totales reproducen exactamente el escrutinio definitivo en las tres
-elecciones. El balotaje 2019 da 37.042 votos de diferencia, la cifra oficial.
+Los totales **por circuito** (`circuitos_todos.csv`) reproducen exactamente el
+escrutinio definitivo en las tres elecciones. La tabla **por local**
+(`locales_todos.csv`) queda algo por debajo (p. ej. FA 2024: 1.059.379 contra
+1.071.826), porque los circuitos fictos (numeración 9000+, votos observados) no
+tienen local físico y sus votos no se asignan a ningún local. El balotaje 2019 da 37.042 votos de diferencia, la cifra oficial.
 
 ## Fuentes
 

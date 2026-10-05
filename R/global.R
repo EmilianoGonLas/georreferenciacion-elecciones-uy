@@ -17,15 +17,31 @@ library(scales)
 # en un clon recién bajado— se cae al CSV, así la app corre igual.
 leer_datos <- function(nombre) {
   rds <- sprintf("data/%s.rds", nombre)
-  if (file.exists(rds)) return(readRDS(rds))
-  d <- readr::read_csv(sprintf("data/%s.csv", nombre), show_col_types = FALSE)
-  saveRDS(d, rds, compress = "xz")   # cachea el .rds para los próximos arranques
+  csv <- sprintf("data/%s.csv", nombre)
+  # El .rds se descarta si el CSV es más nuevo: antes quedaba un caché viejo
+  # sirviendo datos desactualizados sin avisar. En shinyapps solo viaja el .rds.
+  if (file.exists(rds) && (!file.exists(csv) || file.mtime(rds) >= file.mtime(csv)))
+    return(readRDS(rds))
+  d <- readr::read_csv(csv, show_col_types = FALSE)
+  try(saveRDS(d, rds, compress = "xz"), silent = TRUE)   # cachea para los próximos arranques
   d
 }
 locales   <- leer_datos("locales_todos")
 circuitos <- leer_datos("circuitos_todos")
 
 ELECCIONES <- sort(unique(locales$Eleccion))
+
+# El SI de los plebiscitos por circuito solo esta publicado para 2024; en los
+# otros anios el dataset trae 0 (no "sin dato"), lo que pintaba el mapa entero
+# como 0% en vez de avisar que no hay informacion.
+ELECCION_CON_PLEBISCITO <- 2024
+anular_plebiscito <- function(d) {
+  cols <- intersect(c("SiArt11", "SiArt67", "PctSiArt11", "PctSiArt67"), names(d))
+  d[d$Eleccion != ELECCION_CON_PLEBISCITO, cols] <- NA
+  d
+}
+locales   <- anular_plebiscito(locales)
+circuitos <- anular_plebiscito(circuitos)
 
 # --- Lemas -------------------------------------------------------------------
 # La lista se deduce de las columnas Votos_*, y ademas se calcula que lemas se
@@ -77,7 +93,6 @@ PLEBISCITOS <- c(
   "SI al Art. 11 - allanamientos nocturnos" = "PctSiArt11",
   "SI al Art. 67 - seguridad social"        = "PctSiArt67"
 )
-ELECCION_CON_PLEBISCITO <- 2024
 
 # --- Utilidades --------------------------------------------------------------
 
@@ -173,6 +188,8 @@ DT_ES <- list(
 )
 
 #' Popup con el detalle de un local
+esc <- htmltools::htmlEscape
+
 popup_html <- function(d, lemas) {
   pct_cols <- paste0("Pct_", sub("^Votos_", "", lemas))
   etiquetas <- etiqueta_lema(lemas)
@@ -204,8 +221,8 @@ popup_html <- function(d, lemas) {
 
   paste0(
     "<div style='font-family:system-ui,sans-serif;font-size:12px;min-width:250px'>",
-    "<b>", d$NombreLocal, "</b> <span style='color:#888'>(", d$Eleccion, ")</span><br/>",
-    "<span style='color:#666'>", d$Localidad, ", ", d$DepartamentoNombre, "</span><br/>",
+    "<b>", esc(d$NombreLocal), "</b> <span style='color:#888'>(", d$Eleccion, ")</span><br/>",
+    "<span style='color:#666'>", esc(d$Localidad), ", ", esc(d$DepartamentoNombre), "</span><br/>",
     "<span style='color:#666'>Circuitos: ", d$CantidadCircuitos, "</span>",
     "<hr style='margin:6px 0;border:0;border-top:1px solid #ddd'/>",
     "Habilitados: <b>", fmt_n(d$TotalHabilitados), "</b> &middot; ",
@@ -221,8 +238,8 @@ popup_html <- function(d, lemas) {
 popup_swing <- function(d, lema_lbl) {
   paste0(
     "<div style='font-family:system-ui,sans-serif;font-size:12px;min-width:230px'>",
-    "<b>", d$NombreLocal, "</b><br/>",
-    "<span style='color:#666'>", d$Localidad, ", ", d$DepartamentoNombre, "</span>",
+    "<b>", esc(d$NombreLocal), "</b><br/>",
+    "<span style='color:#666'>", esc(d$Localidad), ", ", esc(d$DepartamentoNombre), "</span>",
     "<hr style='margin:6px 0;border:0;border-top:1px solid #ddd'/>",
     lema_lbl, "<br/>",
     d$anio_a, ": <b>", fmt_pct(d$pct_a), "</b> &rarr; ",
@@ -242,8 +259,8 @@ popup_balotaje <- function(d) {
     "<td style='padding:1px 0;text-align:right;color:#666'>", fmt_pct(pct), "</td></tr>")
   paste0(
     "<div style='font-family:system-ui,sans-serif;font-size:12px;min-width:240px'>",
-    "<b>", d$NombreLocal, "</b> <span style='color:#888'>(balotaje ", d$Eleccion, ")</span><br/>",
-    "<span style='color:#666'>", d$Localidad, ", ", d$DepartamentoNombre, "</span>",
+    "<b>", esc(d$NombreLocal), "</b> <span style='color:#888'>(balotaje ", d$Eleccion, ")</span><br/>",
+    "<span style='color:#666'>", esc(d$Localidad), ", ", esc(d$DepartamentoNombre), "</span>",
     "<hr style='margin:6px 0;border:0;border-top:1px solid #ddd'/>",
     "<table style='border-collapse:collapse;font-size:12px'>",
     fila("Frente Amplio",    d$BalVotos_FA, d$PctBal_FA),

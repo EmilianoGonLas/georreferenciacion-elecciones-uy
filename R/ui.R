@@ -24,19 +24,19 @@ fluidPage(
 
   div(class = "titulo",
       h3("Elecciones Nacionales de Uruguay - 2014 / 2019 / 2024"),
-      span("Resultados por circuito y por local de votacion, georreferenciados | Fuente: Corte Electoral + IDE Uruguay")),
+      span("Resultados por circuito y por local de votación, georreferenciados | Fuente: Corte Electoral + IDE Uruguay")),
 
   sidebarLayout(
     sidebarPanel(
       width = 3, class = "panel-lateral",
 
       div(class = "anio",
-          radioButtons("eleccion", "Eleccion",
+          radioButtons("eleccion", "Elección",
                        choices = ELECCIONES, selected = max(ELECCIONES),
                        inline = TRUE)),
 
-      radioButtons("nivel", "Unidad de analisis",
-                   choices = c("Local de votacion" = "local", "Circuito" = "circuito"),
+      radioButtons("nivel", "Unidad de análisis",
+                   choices = c("Local de votación" = "local", "Circuito" = "circuito"),
                    selected = "local", inline = TRUE),
 
       radioButtons("modo", "Que pintar en el mapa",
@@ -68,7 +68,10 @@ fluidPage(
         selectInput("lema_swing", "Lema a comparar", choices = NULL),
         p(class = "nota",
           "Compara el mismo local fisico entre dos elecciones. Solo aparecen los ",
-          "locales presentes en las dos, identificados por direccion normalizada.")
+          "locales presentes en las dos, identificados por direccion normalizada. ",
+          "Precaucion: los circuitos se redibujan y la asignacion de votantes sigue ",
+          "el orden de la credencial, asi que un cambio en un local puede reflejar ",
+          "un cambio de composicion del padron y no un cambio de voto.")
       ),
 
       conditionalPanel(
@@ -85,18 +88,21 @@ fluidPage(
                      selected = "Todos", multiple = TRUE,
                      options = list(plugins = list("remove_button"))),
 
-      sliderInput("min_hab", "Minimo de habilitados", min = 0, max = 1000,
+      sliderInput("min_hab", "Mínimo de habilitados", min = 0, max = 1000,
                   value = 0, step = 50),
 
       checkboxInput("solo_precisos",
-                    "Solo coordenadas de precision alta o media", FALSE),
+                    "Solo coordenadas de precisión alta o media", FALSE),
+      uiOutput("aviso_precision"),
 
       hr(),
       uiOutput("kpis"),
 
       p(class = "nota",
         "Los circuitos fictos (numeracion 9000+) escrutan votos observados: ",
-        "no tienen local fisico, por eso no aparecen en el mapa pero si en los totales."),
+        "no tienen local fisico, por eso no aparecen en el mapa. Sus votos estan en la ",
+        "unidad Circuito, pero no en la de Local: ahi los totales quedan algo por ",
+        "debajo del escrutinio oficial."),
 
       downloadButton("dl", "Descargar seleccion (CSV)", class = "btn-sm btn-block")
     ),
@@ -116,12 +122,15 @@ fluidPage(
                    "El ranking usa la variable seleccionada en el mapa. Se excluyen ",
                    "unidades con menos de 100 habilitados para que los circuitos muy ",
                    "chicos no dominen los extremos.")),
-        tabPanel("Evolucion", br(),
+        tabPanel("Evolución", br(),
                  h5("Resultado nacional por eleccion"),
                  DTOutput("evolucion"),
                  p(class = "nota",
-                   "Porcentajes sobre votos validos a lemas. Un guion indica que ese ",
-                   "lema no se presento en esa eleccion."))
+                   "Porcentajes sobre los votos a lemas (excluye blancos y anulados), por eso ",
+                   "difieren de los que cita la prensa. Sale de la tabla por circuito, que ",
+                   "reproduce el escrutinio oficial. Mirar la evolución nacional es una ",
+                   "lectura descriptiva: no sirve para atribuir cambios a un lugar, porque ",
+                   "los circuitos se redibujan y el padrón cambia de composición."))
       )
     )
   )

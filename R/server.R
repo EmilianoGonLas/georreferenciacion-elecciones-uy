@@ -13,6 +13,17 @@ function(input, output, session) {
                       choices = setNames(lemas, etiqueta_lema(lemas)), selected = sel)
   }, ignoreInit = FALSE)
 
+  # "Todos" y un departamento concreto son excluyentes: si quedaban los dos, el
+  # filtro se ignoraba en silencio porque "Todos" ganaba.
+  observeEvent(input$depto, {
+    sel <- input$depto
+    if (!length(sel)) {
+      updateSelectizeInput(session, "depto", selected = "Todos")
+    } else if ("Todos" %in% sel && length(sel) > 1) {
+      updateSelectizeInput(session, "depto", selected = setdiff(sel, "Todos"))
+    }
+  }, ignoreNULL = FALSE)
+
   # Para comparar, solo tienen sentido los lemas presentes en las dos elecciones
   lemas_comunes <- reactive({
     a <- lemas_por_eleccion[[as.character(input$anio_a)]]
@@ -111,6 +122,19 @@ function(input, output, session) {
                                  " ", input$anio_a, "→", input$anio_b, " (pp)"))
   })
 
+  # Avisa cuanto del mapa son puntos aproximados: la geocodificacion por centro
+  # de localidad apila muchos locales en un mismo punto.
+  output$aviso_precision <- renderUI({
+    d <- datos_mapa()
+    if (!nrow(d) || isTRUE(input$solo_precisos)) return(NULL)
+    aprox <- grepl("^BAJA|^MUY BAJA", d$Precision)
+    if (!any(aprox)) return(NULL)
+    p("Atencion: ", span(style = "font-weight:600", fmt_pct(100 * mean(aprox))),
+      " de los puntos tienen coordenada aproximada (centro de localidad) y ",
+      "pueden estar apilados o lejos del local real.",
+      class = "nota", style = "margin-top:-6px")
+  })
+
   # --- KPIs -------------------------------------------------------------------
   output$kpis <- renderUI({
     if (input$modo == "swing") {
@@ -158,20 +182,23 @@ function(input, output, session) {
       div(class = "kpi", div(class = "l", ifelse(input$nivel == "local", "Locales", "Circuitos")),
           div(class = "v", fmt_n(nrow(d)))),
       div(class = "kpi", div(class = "l", "Habilitados"), div(class = "v", fmt_n(hab))),
-      div(class = "kpi", div(class = "l", "Participacion"),
+      div(class = "kpi", div(class = "l", "Participación"),
           div(class = "v", fmt_pct(ifelse(hab > 0, 100 * emi / hab, NA)))),
-      div(class = "kpi", div(class = "l", "Mas votado"),
+      div(class = "kpi", div(class = "l", "Más votado"),
           div(class = "v", style = paste0("color:", color_lema(gan)), gan),
-          div(class = "l", fmt_pct(gpct), " de los validos"))
+          div(class = "l", fmt_pct(gpct), " de los votos a lemas"))
     )
   })
 
   # --- Mapa -------------------------------------------------------------------
   output$mapa <- renderLeaflet({
     leaflet(options = leafletOptions(preferCanvas = TRUE)) |>
-      addProviderTiles("CartoDB.Positron", group = "Claro") |>
+      # Carto Positron exige API key desde 2026 (los tiles devuelven un cartel
+      # "API KEY REQUIRED"); Esri y OSM siguen siendo sin clave.
+      addProviderTiles("Esri.WorldGrayCanvas", group = "Claro") |>
+      addProviderTiles("OpenStreetMap.Mapnik", group = "Calles") |>
       addProviderTiles("Esri.WorldImagery", group = "Satelital") |>
-      addLayersControl(baseGroups = c("Claro", "Satelital"),
+      addLayersControl(baseGroups = c("Claro", "Calles", "Satelital"),
                        options = layersControlOptions(collapsed = TRUE)) |>
       setView(lng = -56.0, lat = -32.8, zoom = 7)
   })
@@ -183,6 +210,7 @@ function(input, output, session) {
     if (input$modo == "swing") {
       d <- datos_swing()
       if (!nrow(d)) return(proxy)
+      d <- d[order(-d$TotalVotosEmitidos), ]
       lim <- limites_simetricos(d$swing, 0)
       pal <- colorNumeric(RAMPA_DIVERGENTE, domain = lim, na.color = "#cccccc")
       cols <- pal(pmin(pmax(d$swing, lim[1]), lim[2]))
@@ -202,6 +230,8 @@ function(input, output, session) {
 
     d <- datos_mapa()
     if (!nrow(d)) return(proxy)
+    # los locales grandes se dibujan primero para que no tapen a los chicos
+    d <- d[order(-d$TotalVotosEmitidos), ]
 
     radios <- radio_por_votos(d$TotalVotosEmitidos)
     var <- variable_activa()
@@ -351,7 +381,7 @@ function(input, output, session) {
       Unidad = if (input$nivel == "local") d$NombreLocal else paste0("Circ. ", d$CRV),
       Localidad = d$Localidad, Depto = d$DepartamentoNombre,
       Valor = round(d[[var]], 1), check.names = FALSE)
-    names(out)[4] <- etiqueta_activa()
+    names(out)[4] <- if (input$modo == "ganador") "Margen del ganador (pp)" else etiqueta_activa()
     out
   }
 
@@ -373,14 +403,14 @@ function(input, output, session) {
   # --- Evolucion nacional ------------------------------------------------------
   output$evolucion <- renderDT({
     filas <- lapply(ELECCIONES, function(a) {
-      d <- locales[locales$Eleccion == a, ]
+      d <- circuitos[circuitos$Eleccion == a, ]   # incluye circuitos fictos: suma el oficial
       val <- sum(d$TotalVotosLemas, na.rm = TRUE)
       s <- colSums(d[vote_cols], na.rm = TRUE)
       p <- ifelse(s > 0, round(100 * s / val, 1), NA)
       c(Eleccion = a, p)
     })
     m <- as.data.frame(do.call(rbind, filas))
-    names(m) <- c("Eleccion", etiqueta_lema(vote_cols))
+    names(m) <- c("Elección", etiqueta_lema(vote_cols))
     m <- m[, c(TRUE, colSums(!is.na(m[-1])) > 0)]
     datatable(m, rownames = FALSE,
               options = list(dom = "t", scrollX = TRUE, ordering = FALSE,
