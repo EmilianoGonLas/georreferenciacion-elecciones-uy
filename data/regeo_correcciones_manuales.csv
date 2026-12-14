@@ -1,17 +1,17 @@
-Departamento,NombreLocal,DireccionLocal,direccion_alternativa,nota
-MO,CENTRO CULTURAL DEL OESTE (CASONA DE ABAYUBÁ),RUTA CÉSAR MAYO GUTIERREZ 3258 ESQ. ABREVADERO,AV. CÉSAR MAYO GUTIERREZ 3258 ESQ. ABREVADERO,la Corte la escribe RUTA; en el padrón es AVENIDA CESAR MAYO GUTIERREZ
-MO,"ESCUELA N° 127 ""JUAN RAMÓN JIMÉNEZ"" - N°331",PLAZA JUAN FRANCISCO LARROBLA 5375 ESQ. YUTY,YUTY S/N,la plaza no figura como calle; se usa el punto medio de Yuty (calle corta)
-MO,ESCUELA Nº 127 - Nº 331,PLAZA JUAN FRANCISCO LARROBLA 5375 ESQ. YUTY,YUTY S/N,la plaza no figura como calle; se usa el punto medio de Yuty (calle corta)
-MO,"ESCUELA Nº 224 ""JOSÉ ROGER BALET""",ABREVADERO 5195 ESQ. CNO DE LAS TROPAS O URUGUAY,ABREVADERO 5195 ESQ. CNO. DE LAS TROPAS,"se quita la alternativa ""O URUGUAY"" de la esquina"
-MO,ESCUELA Nº 251-PSJE. GALERÍA CENTRAL Y COMERCIAL 6051 ESQ. CALLE 3,COMP. MILLÁN Y LECOCQ,AV. MILLÁN S/N ESQ. CNO. LECOCQ,Complejo Millán y Lecocq; la dirección de la Corte es interna del complejo
-MO,ESCUELA Nº 253,CNO. SAN FUENTES 2600 ESQ. PSJE. LA VIA,CNO. SANFUENTES 2600 ESQ. LA VIA,el padrón escribe SANFUENTES junto
-MO,ESCUELA Nº 266,ANDRÉS 5865 ESQ. YEGROS,ANDRE GIOT DE BADET 5865 ESQ. YEGROS,la Corte abrevia la calle Andrés Giot de Badet como ANDRÉS
-MO,ESCUELA Nº 327,AV. GRAL. EDUARDO DA COSTA EX CNO. SANSINENA S/N ESQ. EX CNO. AL FRIGORÍFICO NACIONAL,AV. GRAL. EDUARDO DA COSTA S/N,se quitan los nombres viejos (ex caminos) que no figuran en el padrón
-MO,,AV GRAL EDUARDO DA COSTA EX CNO SANSINENA S/N ESQ. EX CNO AL FRIGORÍFICO NACIONAL,AV. GRAL. EDUARDO DA COSTA S/N,se quitan los nombres viejos (ex caminos) que no figuran en el padrón
-MO,ESCUELA Nº 384,PSJE A (PARALELO CNO. DE LAS TROPAS) S/N ESQ. AV. LUIS BATLLE BERRES,CNO. DE LAS TROPAS S/N ESQ. AV. LUIS BATLLE BERRES,pasaje sin nombre paralelo a Cno. de las Tropas; se usa esa esquina
-MO,,PASAJE A (PARALELO CNO DE LAS TROPAS) S/N ESQ. AV LUIS BATLLE BERRES,CNO. DE LAS TROPAS S/N ESQ. AV. LUIS BATLLE BERRES,pasaje sin nombre paralelo a Cno. de las Tropas; se usa esa esquina
-MO,FACULTAD DE INGENIERÍA,AV JULIO HERRERA Y REISSIG S/N ESQ. SDA ING NELSON LANDONI,AV. JULIO HERRERA Y REISSIG 565,número de puerta conocido de la Facultad de Ingeniería
-MO,FACULTAD DE INGENIERÍA,AV. JULIO HERRERA Y REISSIG S/N ESQ. SDA. ING. NELSON LANDONI,AV. JULIO HERRERA Y REISSIG 565,número de puerta conocido de la Facultad de Ingeniería
-MO,LICEO Nº 52 - VILLA GARCÍA,CNO MALDONADO S/N ESQ. CNO AL PASO HONDO,RUTA 8 S/N ESQ. CNO. AL PASO HONDO,en el padrón ese tramo de Camino Maldonado es la Ruta 8 (así figura en el plan 2024)
-MO,"POLICLINICA IM ""DRA. IRMA GENTILE""",ALTAMIRANO 3123 ESQ. AV DR LUIS ALBERTO DE HERRERA,IGNACIO MANUEL ALTAMIRANO 3123 ESQ. AV. DR. LUIS ALBERTO DE HERRERA,nombre completo de la calle
-MO,LEGIÓN DE LA BUENA VOLUNTAD,BV. JOSÉ BATLLE 4820 ESQ. ORDÓÑEZ ESQ. FRANCISCO GOYEN,BV. JOSÉ BATLLE Y ORDÓÑEZ 4820 ESQ. FRANCISCO GOYEN,la dirección de la Corte corta el nombre de la calle (dos ESQ.)
+Departamento,NombreLocal,DireccionLocal,direccion_alternativa,nota,lat,lon
+MO,CENTRO CULTURAL DEL OESTE (CASONA DE ABAYUBÁ),RUTA CÉSAR MAYO GUTIERREZ 3258 ESQ. ABREVADERO,AV. CÉSAR MAYO GUTIERREZ 3258 ESQ. ABREVADERO,la Corte la escribe RUTA; en el padrón es AVENIDA CESAR MAYO GUTIERREZ,,
+MO,"ESCUELA N° 127 ""JUAN RAMÓN JIMÉNEZ"" - N°331",PLAZA JUAN FRANCISCO LARROBLA 5375 ESQ. YUTY,YUTY S/N,la plaza no figura como calle; se usa el punto medio de Yuty (calle corta),,
+MO,ESCUELA Nº 127 - Nº 331,PLAZA JUAN FRANCISCO LARROBLA 5375 ESQ. YUTY,YUTY S/N,la plaza no figura como calle; se usa el punto medio de Yuty (calle corta),,
+MO,"ESCUELA Nº 224 ""JOSÉ ROGER BALET""",ABREVADERO 5195 ESQ. CNO DE LAS TROPAS O URUGUAY,ABREVADERO 5195 ESQ. CNO. DE LAS TROPAS,"se quita la alternativa ""O URUGUAY"" de la esquina",,
+MO,ESCUELA Nº 251-PSJE. GALERÍA CENTRAL Y COMERCIAL 6051 ESQ. CALLE 3,COMP. MILLÁN Y LECOCQ,AV. MILLÁN S/N ESQ. CNO. LECOCQ,Complejo Millán y Lecocq; la dirección de la Corte es interna del complejo,,
+MO,ESCUELA Nº 253,CNO. SAN FUENTES 2600 ESQ. PSJE. LA VIA,CNO. SANFUENTES 2600 ESQ. LA VIA,el padrón escribe SANFUENTES junto,,
+MO,ESCUELA Nº 266,ANDRÉS 5865 ESQ. YEGROS,ANDRE GIOT DE BADET 5865 ESQ. YEGROS,la Corte abrevia la calle Andrés Giot de Badet como ANDRÉS,,
+MO,ESCUELA Nº 327,AV. GRAL. EDUARDO DA COSTA EX CNO. SANSINENA S/N ESQ. EX CNO. AL FRIGORÍFICO NACIONAL,AV. GRAL. EDUARDO DA COSTA S/N,se quitan los nombres viejos (ex caminos) que no figuran en el padrón,,
+MO,,AV GRAL EDUARDO DA COSTA EX CNO SANSINENA S/N ESQ. EX CNO AL FRIGORÍFICO NACIONAL,AV. GRAL. EDUARDO DA COSTA S/N,se quitan los nombres viejos (ex caminos) que no figuran en el padrón,,
+MO,ESCUELA Nº 384,PSJE A (PARALELO CNO. DE LAS TROPAS) S/N ESQ. AV. LUIS BATLLE BERRES,CNO. DE LAS TROPAS S/N ESQ. AV. LUIS BATLLE BERRES,pasaje sin nombre paralelo a Cno. de las Tropas; se usa esa esquina,,
+MO,,PASAJE A (PARALELO CNO DE LAS TROPAS) S/N ESQ. AV LUIS BATLLE BERRES,CNO. DE LAS TROPAS S/N ESQ. AV. LUIS BATLLE BERRES,pasaje sin nombre paralelo a Cno. de las Tropas; se usa esa esquina,,
+MO,FACULTAD DE INGENIERÍA,AV JULIO HERRERA Y REISSIG S/N ESQ. SDA ING NELSON LANDONI,AV. JULIO HERRERA Y REISSIG 565,número de puerta conocido de la Facultad de Ingeniería,,
+MO,FACULTAD DE INGENIERÍA,AV. JULIO HERRERA Y REISSIG S/N ESQ. SDA. ING. NELSON LANDONI,AV. JULIO HERRERA Y REISSIG 565,número de puerta conocido de la Facultad de Ingeniería,,
+MO,LICEO Nº 52 - VILLA GARCÍA,CNO MALDONADO S/N ESQ. CNO AL PASO HONDO,RUTA 8 S/N ESQ. CNO. AL PASO HONDO,en el padrón ese tramo de Camino Maldonado es la Ruta 8 (así figura en el plan 2024),,
+MO,"POLICLINICA IM ""DRA. IRMA GENTILE""",ALTAMIRANO 3123 ESQ. AV DR LUIS ALBERTO DE HERRERA,IGNACIO MANUEL ALTAMIRANO 3123 ESQ. AV. DR. LUIS ALBERTO DE HERRERA,nombre completo de la calle,,
+MO,LEGIÓN DE LA BUENA VOLUNTAD,BV. JOSÉ BATLLE 4820 ESQ. ORDÓÑEZ ESQ. FRANCISCO GOYEN,BV. JOSÉ BATLLE Y ORDÓÑEZ 4820 ESQ. FRANCISCO GOYEN,la dirección de la Corte corta el nombre de la calle (dos ESQ.),,

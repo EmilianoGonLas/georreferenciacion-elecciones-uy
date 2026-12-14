@@ -37,6 +37,21 @@ Se puede correr de nuevo (por ejemplo después de agregar una línea a
 guardadas en `data/coordenadas_ide.csv`. Con `--prueba` mide el error contra
 una muestra de locales que IDE ubicó bien, sin escribir nada.
 
+Después del padrón ubica los centros educativos públicos en el punto de ANEP
+(`scripts/ubicar_centros_anep.R`, lo carga solo) con `data/centros_anep_2026.csv`,
+que sí se versiona (CC0). Para regenerarlo, bajar los GeoPackage de
+*ANEP - Centros y oferta educativa* (DGEIP, DGES, DGETP y CFE) del catálogo de
+datos abiertos a una carpeta y correr:
+
+```bash
+Rscript scripts/preparar_centros_anep.R <carpeta_con_los_gpkg>   # -> data/centros_anep_2026.csv (paquete sf)
+```
+
+Escribe también `data/qa_centros_anep.csv` (cada local educativo con su centro
+de ANEP o el motivo por el que no se ubicó) y `data/revisar_ubicaciones.csv`
+(locales para revisar a mano, con enlace al mapa). Para fijar un punto a mano,
+completar `lat` y `lon` en `data/regeo_correcciones_manuales.csv`.
+
 Control de calidad:
 
 ```bash
