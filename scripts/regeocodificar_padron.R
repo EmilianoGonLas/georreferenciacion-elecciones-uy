@@ -48,6 +48,21 @@
 # "PADRON_PUERTA", "PADRON_ESQUINA", "PADRON_ESQUINA_REVISAR" o
 # "PADRON_CENTRO_CALLE". El esquema de los CSV del visor no cambia.
 #
+# Después del padrón, tres pasos más (en este orden; cada uno pisa al anterior):
+#   a. Centros educativos públicos (escuelas, jardines, liceos, UTU, IFD/CERP):
+#      se ubican en el punto oficial de ANEP (data/centros_anep_2026.csv, CC0,
+#      ver scripts/preparar_centros_anep.R y scripts/ubicar_centros_anep.R),
+#      tenga el local la precisión que tenga. Precisión "ALTA (centro educativo
+#      ANEP)", TipoCoincidencia "ANEP_DGEIP", "ANEP_DGES", "ANEP_DGETP" o "ANEP_CFE".
+#   b. Mismo local en otra elección: si un local (LocalMaestroID) quedó
+#      aproximado en una elección y tiene un punto ALTA en otra, se usa ese.
+#      Precisión "ALTA (mismo local en 2024)", TipoCoincidencia
+#      "OTRA_ELECCION_<fuente>".
+#   c. Coordenadas a mano: columnas lat y lon de
+#      data/regeo_correcciones_manuales.csv (por Departamento, NombreLocal y
+#      DireccionLocal, en todas las elecciones). Precisión "ALTA (corrección
+#      manual)", TipoCoincidencia "MANUAL".
+#
 # Las coordenadas originales de IDE se guardan en data/coordenadas_ide.csv
 # (Eleccion, LocalKeyAnio, Latitud, Longitud, Precision, TipoCoincidencia). Si
 # ese archivo ya existe, se parte de él: el script se puede correr de nuevo
@@ -58,6 +73,11 @@
 #   data/coordenadas_ide.csv (solo la primera vez)
 #   data/qa_regeocodificacion.csv (una fila por dirección: punto de IDE y
 #     nuevo, calle y esquina oficiales encontradas, método, si se usó)
+#   data/qa_centros_anep.csv (una fila por local educativo: centro de ANEP
+#     elegido o motivo por el que no se ubicó, distancia al punto anterior)
+#   data/revisar_ubicaciones.csv (lista para revisar a mano, con prioridad,
+#     motivo y enlace al mapa; las correcciones van a
+#     data/regeo_correcciones_manuales.csv)
 #
 # Va al final de la construcción, después de join_balotaje.R. Desde la raíz:
 #   Rscript scripts/regeocodificar_padron.R            # resumen, no escribe
@@ -77,9 +97,13 @@ ARCH <- list(
   direcciones = file.path(RAIZ, "data", "direcciones_padron_uy.csv.gz"),
   manual      = file.path(RAIZ, "data", "regeo_correcciones_manuales.csv"),
   qa          = file.path(RAIZ, "data", "qa_regeocodificacion.csv"),
-  ide         = file.path(RAIZ, "data", "coordenadas_ide.csv")
+  ide         = file.path(RAIZ, "data", "coordenadas_ide.csv"),
+  anep        = file.path(RAIZ, "data", "centros_anep_2026.csv"),
+  qa_anep     = file.path(RAIZ, "data", "qa_centros_anep.csv"),
+  revisar     = file.path(RAIZ, "data", "revisar_ubicaciones.csv")
 )
 RADIO_ANCLA_M <- 5000   # radio alrededor del punto original de IDE (interior)
+source(file.path(RAIZ, "scripts", "ubicar_centros_anep.R"), encoding = "UTF-8")
 
 # ---- Normalización de nombres de calles ---------------------------------------
 ABREV <- c(AV = "AVENIDA", AVDA = "AVENIDA", AVENIDA = "AVENIDA", BV = "BULEVAR", BVAR = "BULEVAR",
@@ -382,7 +406,8 @@ regeocodificar <- function(prueba = FALSE) {
                    map_chr(NombreLocal, direccion_en_nombre)),
     nota_manual = NA_character_)
   if (file.exists(ARCH$manual) && !prueba) {
-    man <- read_csv(ARCH$manual, show_col_types = FALSE, col_types = cols(.default = "c"))
+    man <- read_csv(ARCH$manual, show_col_types = FALSE, col_types = cols(.default = "c")) |>
+      filter(!is.na(direccion_alternativa), trimws(direccion_alternativa) != "")
     k_d <- paste(dirs_u$Departamento, dirs_u$NombreLocal, coalesce(dirs_u$DireccionLocal, ""))
     k_m <- paste(man$Departamento, man$NombreLocal, coalesce(man$DireccionLocal, ""))
     i <- match(k_m, k_d); ok <- !is.na(i)
@@ -476,12 +501,136 @@ regeocodificar <- function(prueba = FALSE) {
            Precision = ifelse(usa, Precision_nueva, Precision_IDE),
            TipoCoincidencia = ifelse(usa, Tipo_nuevo, TipoCoincidencia_IDE),
            TieneCoordenadas = !is.na(Latitud))
+
+  # ---- Centros educativos: punto oficial de ANEP ----
+  # Pisa al padrón y a IDE en todas las precisiones (ver scripts/ubicar_centros_anep.R).
+  qa_anep <- NULL
+  if (file.exists(ARCH$anep)) {
+    message("Emparejando con los centros educativos de ANEP...")
+    anep <- leer_centros_anep(ARCH$anep)
+    ref <- loc |> mutate(prec_ref = coalesce(Precision, "SIN DATO"),
+                         fiable = !is.na(Latitud) & !startsWith(prec_ref, "MUY BAJA")) |>
+      arrange(desc(fiable), desc(startsWith(prec_ref, "ALTA"))) |>
+      group_by(Departamento, Localidad, NombreLocal, DireccionLocal) |>
+      summarise(lat_ref = ifelse(first(fiable), first(Latitud), NA_real_),
+                lon_ref = ifelse(first(fiable), first(Longitud), NA_real_), prec_ref = first(prec_ref),
+                elecciones = paste(sort(unique(Eleccion)), collapse = ", "),
+                habilitados = sum(TotalHabilitados), .groups = "drop") |>
+      as.data.frame()
+    m <- emparejar_anep(ref, anep) |>
+      mutate(usar_anep = !is.na(lat_anep),
+             distancia_m = round(dist_anep_m(lon_anep, lat_anep, lon_ref, lat_ref)))
+    loc <- loc |>
+      left_join(m |> filter(usar_anep) |> select(Departamento, Localidad, NombreLocal, DireccionLocal,
+                                                 lat_anep, lon_anep, subsistema),
+                by = c("Departamento", "Localidad", "NombreLocal", "DireccionLocal")) |>
+      mutate(con_anep = !is.na(lat_anep), usa = usa | con_anep,
+             Latitud = ifelse(con_anep, lat_anep, Latitud), Longitud = ifelse(con_anep, lon_anep, Longitud),
+             Precision = ifelse(con_anep, "ALTA (centro educativo ANEP)", Precision),
+             TipoCoincidencia = ifelse(con_anep, paste0("ANEP_", subsistema), TipoCoincidencia)) |>
+      select(-lat_anep, -lon_anep, -subsistema)
+    qa_anep <- m |> filter(!is.na(tipo_anep)) |>
+      select(Departamento, Localidad, NombreLocal, DireccionLocal, elecciones, habilitados, tipo_anep, nums_anep,
+             ruee, subsistema, nom_centro, localidad_anep, puntaje, n_candidatos, motivo, usar_anep,
+             prec_ref, lat_ref, lon_ref, lat_anep, lon_anep, distancia_m) |>
+      arrange(Departamento, Localidad, NombreLocal)
+  } else message("No está ", ARCH$anep, ": se omite la ubicación por centros de ANEP.")
+
+  # ---- Mismo local en otra elección ----
+  # Si un local (LocalMaestroID) quedó aproximado (BAJA, MEDIA o sin punto) en
+  # una elección y tiene un punto preciso en otra, se usa ese. Los puntos ALTA
+  # no se tocan: si difieren entre elecciones van a la lista para revisar.
+  loc <- unificar_elecciones(loc)
+
+  # ---- Correcciones manuales con coordenadas (pisan todo) ----
+  if (file.exists(ARCH$manual)) {
+    mc <- read_csv(ARCH$manual, show_col_types = FALSE, col_types = cols(.default = "c"))
+    if (all(c("lat", "lon") %in% names(mc))) {
+      mc <- mc |> filter(!is.na(lat), !is.na(lon)) |>
+        transmute(Departamento, NombreLocal, DireccionLocal, lat_man = as.numeric(lat), lon_man = as.numeric(lon))
+      loc <- loc |> left_join(mc, by = c("Departamento", "NombreLocal", "DireccionLocal")) |>
+        mutate(con_man = !is.na(lat_man), usa = usa | con_man,
+               Latitud = ifelse(con_man, lat_man, Latitud), Longitud = ifelse(con_man, lon_man, Longitud),
+               Precision = ifelse(con_man, "ALTA (corrección manual)", Precision),
+               TipoCoincidencia = ifelse(con_man, "MANUAL", TipoCoincidencia)) |>
+        select(-lat_man, -lon_man)
+    }
+  }
+  loc <- loc |> mutate(TieneCoordenadas = !is.na(Latitud))
   qa <- dirs_u |> select(Departamento, Localidad, NombreLocal, DireccionLocal, texto_geocodificado = texto,
                          elecciones, circuitos, habilitados, precision_ide, punto_compartido, lat_ide, lon_ide,
                          zona, calle_oficial, puntaje_calle, esquina_oficial, puntaje_esquina,
                          metodo_geo, dist_numero_esquina_m, lat_nueva, lon_nueva, distancia_al_ide_m, usar_nueva) |>
     arrange(Departamento, Localidad, NombreLocal)
-  list(qa = qa, locales = loc, ide_txt = ll$ide_txt)
+  list(qa = qa, qa_anep = qa_anep, revisar = lista_revisar(loc, qa_anep), locales = loc, ide_txt = ll$ide_txt)
+}
+
+# Orden de confianza de las fuentes, de mejor a peor
+RANGO_FUENTE <- c("MANUAL", "ANEP_DGEIP", "ANEP_DGES", "ANEP_DGETP", "ANEP_CFE", "PADRON_PUERTA_VERIFICADA",
+                  "PADRON_PUERTA", "PADRON_ESQUINA")
+
+unificar_elecciones <- function(loc) {
+  preciso <- function(l) !is.na(l$Latitud) & grepl("^ALTA", coalesce(l$Precision, ""))
+  donantes <- loc |> filter(!is.na(LocalMaestroID), preciso(loc)) |>
+    mutate(rango = coalesce(match(TipoCoincidencia, RANGO_FUENTE), length(RANGO_FUENTE) + 1L)) |>
+    arrange(LocalMaestroID, rango, desc(Eleccion)) |>
+    distinct(LocalMaestroID, .keep_all = TRUE) |>
+    transmute(LocalMaestroID, lat_d = Latitud, lon_d = Longitud, tipo_d = TipoCoincidencia, elec_d = Eleccion)
+  loc <- loc |> left_join(donantes, by = "LocalMaestroID") |>
+    mutate(cerca = is.na(Latitud) | !startsWith(coalesce(Precision, ""), "BAJA") |
+             dist_m(lon_d, lat_d, Longitud, Latitud) <= 15000,   # BAJA es el centro de la localidad: el local está cerca
+           con_otra = !(!is.na(Latitud) & grepl("^ALTA", coalesce(Precision, ""))) & !is.na(lat_d) &
+             elec_d != Eleccion & cerca,
+           usa = usa | con_otra,
+           Latitud = ifelse(con_otra, lat_d, Latitud), Longitud = ifelse(con_otra, lon_d, Longitud),
+           Precision = ifelse(con_otra, paste0("ALTA (mismo local en ", elec_d, ")"), Precision),
+           TipoCoincidencia = ifelse(con_otra, paste0("OTRA_ELECCION_", tipo_d), TipoCoincidencia))
+  message("Mismo local en otra elección: ", sum(loc$con_otra), " locales toman el punto de otra elección.")
+  loc |> select(-lat_d, -lon_d, -tipo_d, -elec_d, -cerca, -con_otra)
+}
+
+# Lista para revisar a mano (una fila por local y motivo), con enlace al mapa.
+# prioridad 1: dos fuentes precisas no coinciden o el local no tiene punto;
+# prioridad 2: ubicación aproximada (centro de localidad o de calle).
+lista_revisar <- function(loc, qa_anep) {
+  clave <- c("Departamento", "Localidad", "NombreLocal", "DireccionLocal")
+  base <- loc |> group_by(across(all_of(clave))) |>
+    summarise(elecciones = paste(sort(unique(Eleccion)), collapse = ", "), habilitados = sum(TotalHabilitados),
+              Precision = paste(unique(Precision), collapse = " / "),
+              Latitud = first(Latitud), Longitud = first(Longitud), .groups = "drop")
+  r <- list()
+  if (!is.null(qa_anep)) {
+    r$otra_loc <- qa_anep |> filter(usar_anep, grepl("otra localidad", motivo)) |>
+      transmute(across(all_of(clave)), prioridad = 1L,
+                motivo_revision = paste0("escuela: ANEP la ubica en ", localidad_anep, ", a ",
+                                         round(distancia_m / 1000), " km del punto que tenía (", prec_ref, ")"))
+    r$lejos <- qa_anep |> filter(usar_anep, !grepl("otra localidad", motivo), distancia_m > 1000,
+                                 startsWith(prec_ref, "ALTA")) |>
+      transmute(across(all_of(clave)), prioridad = 1L,
+                motivo_revision = paste0("ANEP (", nom_centro, ") está a ", round(distancia_m / 1000, 1),
+                                         " km del punto por dirección (", prec_ref, ")"))
+  }
+  aprox <- base |> filter(is.na(Latitud) | !grepl("^ALTA", Precision))
+  if (!is.null(qa_anep)) aprox <- aprox |>
+    left_join(qa_anep |> filter(!usar_anep) |> select(all_of(clave), motivo_anep = motivo), by = clave)
+  else aprox$motivo_anep <- NA_character_
+  r$aprox <- aprox |>
+    transmute(across(all_of(clave)), prioridad = ifelse(is.na(Latitud), 1L, 2L),
+              motivo_revision = paste0(ifelse(is.na(Latitud), "sin coordenadas", paste0("ubicación aproximada: ", Precision)),
+                                       ifelse(is.na(motivo_anep), "", paste0(" (centro educativo sin punto de ANEP: ", motivo_anep, ")"))))
+  r$elecciones <- loc |> filter(!is.na(LocalMaestroID), !is.na(Latitud)) |>
+    group_by(LocalMaestroID) |>
+    filter(n_distinct(Eleccion) > 1,
+           max(dist_m(Longitud, Latitud, first(Longitud), first(Latitud))) > 300) |>
+    ungroup() |> distinct(across(all_of(clave))) |>
+    mutate(prioridad = 1L, motivo_revision = "el mismo local está en puntos distintos según la elección (más de 300 m)")
+  bind_rows(r) |> left_join(base, by = clave) |>
+    mutate(mapa = ifelse(is.na(Latitud), NA_character_,
+                         sprintf("https://www.openstreetmap.org/?mlat=%.6f&mlon=%.6f#map=18/%.6f/%.6f",
+                                 Latitud, Longitud, Latitud, Longitud))) |>
+    select(prioridad, Departamento, Localidad, NombreLocal, DireccionLocal, motivo_revision, elecciones, habilitados,
+           Precision, Latitud, Longitud, mapa) |>
+    arrange(prioridad, Departamento, Localidad, NombreLocal, motivo_revision)
 }
 
 escribir <- function(r) {
@@ -512,6 +661,8 @@ escribir <- function(r) {
   }
   if (!file.exists(ARCH$ide)) write_csv(r$ide_txt, ARCH$ide, na = "")
   write_csv(r$qa, ARCH$qa, na = "")
+  if (!is.null(r$qa_anep)) write_csv(r$qa_anep, ARCH$qa_anep, na = "")
+  write_csv(r$revisar, ARCH$revisar, na = "")
 }
 
 if (sys.nframe() == 0) {
@@ -530,10 +681,16 @@ if (sys.nframe() == 0) {
     print(count(r$qa, usar_nueva, metodo = sub(" \\[.*", "", metodo_geo), wt = circuitos, name = "filas_circuito"))
     print(r$locales |> group_by(Eleccion, Montevideo = Departamento == "MO") |>
             summarise(locales = n(), corregidos = sum(usa), bajas_antes = sum(!startsWith(prec, "ALTA") | is.na(Latitud_IDE)),
-                      bajas_despues = sum(!startsWith(coalesce(Precision, "SIN"), "ALTA")), .groups = "drop"))
+                      bajas_despues = sum(!startsWith(coalesce(Precision, "SIN"), "ALTA")),
+                      con_anep = sum(TipoCoincidencia %in% paste0("ANEP_", c("DGEIP", "DGES", "DGETP", "CFE"))),
+                      .groups = "drop"))
+    if (!is.null(r$qa_anep)) print(as.data.frame(count(r$qa_anep, tipo_anep, usar_anep, wt = habilitados, name = "habilitados")))
+    print(as.data.frame(count(r$revisar, prioridad, motivo = sub(":.*| \\(.*| a [0-9].*", "", motivo_revision),
+                              name = "locales_a_revisar")))
     if ("--write" %in% args) {
       escribir(r)
-      message("Escrito: ", ARCH$locales, ", ", ARCH$circuitos, " (y .rds), ", ARCH$qa)
+      message("Escrito: ", ARCH$locales, ", ", ARCH$circuitos, " (y .rds), ", ARCH$qa, ", ",
+              ARCH$qa_anep, ", ", ARCH$revisar)
     } else message("(no se escribió nada; correr con --write para aplicar)")
   }
 }
