@@ -28,6 +28,10 @@ python3 scripts/bajar_direcciones_overture.py    # -> raw/direcciones_overture_u
 Rscript scripts/localidad_direcciones.R <loc_23_pg.gpkg> <localidades.csv>   # cartografía INE 2023
 ```
 
+El archivo no se versiona porque Overture lo publica con licencia propietaria.
+Hay una copia privada ya generada fuera del repositorio: si la tenés, copiala
+a `data/` y no hace falta regenerarla.
+
 Se puede correr de nuevo (por ejemplo después de agregar una línea a
 `data/regeo_correcciones_manuales.csv`): parte siempre de las coordenadas de IDE
 guardadas en `data/coordenadas_ide.csv`. Con `--prueba` mide el error contra
