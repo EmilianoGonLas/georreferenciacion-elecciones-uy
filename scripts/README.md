@@ -13,6 +13,30 @@ python3 build_dataset.py         # dataset 2024
 python3 build_multieleccion.py   # unifica las tres elecciones
 ```
 
+Desde la raíz del repositorio, al final:
+
+```bash
+Rscript scripts/join_balotaje.R --write          # columnas de balotaje
+Rscript scripts/regeocodificar_padron.R --write  # re-ubica los locales mal geocodificados
+```
+
+`regeocodificar_padron.R` usa `data/direcciones_padron_uy.csv.gz` (puntos de
+dirección de las intendencias con su localidad censal). Para regenerarlo:
+
+```bash
+python3 scripts/bajar_direcciones_overture.py    # -> raw/direcciones_overture_uy.csv
+Rscript scripts/localidad_direcciones.R <loc_23_pg.gpkg> <localidades.csv>   # cartografía INE 2023
+```
+
+El archivo no se versiona porque Overture lo publica con licencia propietaria.
+Hay una copia privada ya generada fuera del repositorio: si la tenés, copiala
+a `data/` y no hace falta regenerarla.
+
+Se puede correr de nuevo (por ejemplo después de agregar una línea a
+`data/regeo_correcciones_manuales.csv`): parte siempre de las coordenadas de IDE
+guardadas en `data/coordenadas_ide.csv`. Con `--prueba` mide el error contra
+una muestra de locales que IDE ubicó bien, sin escribir nada.
+
 Control de calidad:
 
 ```bash

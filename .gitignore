@@ -36,3 +36,8 @@ R/data/*.rds
 
 # shinyapps / rsconnect (credenciales de deploy: NO versionar)
 rsconnect/
+
+# padrón de puntos de dirección (Overture / OpenAddresses, licencia "LicenseRef-Proprietary"):
+# no se redistribuye; se regenera con scripts/bajar_direcciones_overture.py y localidad_direcciones.R
+data/direcciones_padron_uy.csv.gz
+raw/direcciones_overture_uy.csv
