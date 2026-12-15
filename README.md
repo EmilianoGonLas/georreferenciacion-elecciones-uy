@@ -4,7 +4,7 @@ Dataset **georreferenciado y verificado** de las tres elecciones nacionales
 uruguayas **por local de votación** (7.755 puntos, 886 locales presentes en las
 tres elecciones), con los scripts que lo construyen y un **visor Shiny** propio.
 
-🔗 **Visor en vivo:** https://01a27539-26fa-034d-a809-787709b244ca.share.connect.posit.cloud/ (Posit Connect Cloud, se actualiza solo con cada cambio en `master`)
+🔗 **Visor en vivo:** https://emilianogonlas-georreferenciacion-elecciones-uy.share.connect.posit.cloud (Posit Connect Cloud, se actualiza solo con cada cambio en `master`)
 
 ![Visor georreferenciado — lema ganador por local de votación, 2024](docs/img/01_mapa_nacional.png)
 
