@@ -187,6 +187,22 @@ DT_ES <- list(
                   `next` = "Siguiente", previous = "Anterior")
 )
 
+#' Confianza de la ubicación de cada local (columna que agrega
+#' scripts/validar_ubicaciones.R). Si los datos no la traen, se deduce de la
+#' precisión: ALTA o MEDIA cuenta como "Una fuente".
+confianza_de <- function(d) {
+  if ("Confianza" %in% names(d)) return(d$Confianza)
+  ifelse(grepl("^ALTA|^MEDIA", d$Precision), "Una fuente", "Aproximada")
+}
+NIVELES_CONFIANZA <- c("Confirmada", "Una fuente", "En duda", "Aproximada")
+
+#' Línea de la ventana del punto con la confianza de la ubicación
+linea_ubicacion <- function(d) {
+  det <- if ("ConfianzaDetalle" %in% names(d)) d$ConfianzaDetalle else paste0("Precisión: ", d$Precision)
+  paste0("<span style='font-size:10px;color:#888'>Ubicación: <b>", esc(confianza_de(d)), "</b>. ",
+         esc(ifelse(is.na(det), "", det)), "</span>")
+}
+
 #' Popup con el detalle de un local
 esc <- htmltools::htmlEscape
 
@@ -230,8 +246,7 @@ popup_html <- function(d, lemas) {
     "Participacion (propios): <b>", fmt_pct(d$PctParticipacionPropios), "</b><br/>",
     "En blanco: ", fmt_pct(d$PctEnBlanco), " &middot; Anulados: ", fmt_pct(d$PctAnulados),
     filas, pleb,
-    "<span style='font-size:10px;color:#888'>Precision de la coordenada: ",
-    d$Precision, "</span></div>")
+    linea_ubicacion(d), "</div>")
 }
 
 #' Popup del modo comparacion entre dos elecciones
@@ -269,5 +284,6 @@ popup_balotaje <- function(d) {
     "<hr style='margin:6px 0;border:0;border-top:1px solid #ddd'/>",
     "Ganador: <b style='color:", color_lema(d$BalGanador), "'>",
     ifelse(is.na(d$BalGanador), "s/d", d$BalGanador), "</b>",
-    " &middot; margen <b>", fmt_pct(d$BalMargen), "</b></div>")
+    " &middot; margen <b>", fmt_pct(d$BalMargen), "</b><br/>",
+    linea_ubicacion(d), "</div>")
 }

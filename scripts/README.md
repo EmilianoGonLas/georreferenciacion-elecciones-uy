@@ -18,6 +18,19 @@ Desde la raíz del repositorio, al final:
 ```bash
 Rscript scripts/join_balotaje.R --write          # columnas de balotaje
 Rscript scripts/regeocodificar_padron.R --write  # re-ubica los locales mal geocodificados
+Rscript scripts/validar_ubicaciones.R --write    # columnas Confianza y ConfianzaDetalle
+```
+
+`validar_ubicaciones.R` va siempre al final: `regeocodificar_padron.R` reescribe
+las coordenadas y deja las columnas de confianza como estaban, así que después
+de cada corrida hay que volver a validar. Tarda unos 4 minutos (geocodifica
+todas las direcciones contra el padrón) y escribe también
+`data/validacion_ubicaciones.csv` y `data/validacion_resumen.csv`. Sin
+`--write` solo imprime el resumen. Usa `data/lugares_overture_uy.csv.gz`, que no
+se versiona; para generarlo:
+
+```bash
+python3 scripts/bajar_lugares_overture.py        # lugares de Overture (pyarrow, pandas; S3 público)
 ```
 
 `regeocodificar_padron.R` usa `data/direcciones_padron_uy.csv.gz` (puntos de
