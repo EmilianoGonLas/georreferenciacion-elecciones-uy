@@ -378,44 +378,11 @@ leer_locales <- function() {
   list(loc = loc, ide_txt = ide_txt)
 }
 
-regeocodificar <- function(prueba = FALSE) {
-  ll <- leer_locales()
-  loc <- ll$loc |> mutate(prec = coalesce(Precision_IDE, "SIN DATO"))
-
-  # Puntos que comparten 3+ locales de dirección distinta en la misma elección
-  comp <- loc |> filter(!is.na(Latitud_IDE)) |>
-    mutate(p5 = paste(Eleccion, round(Latitud_IDE, 5), round(Longitud_IDE, 5))) |>
-    group_by(p5) |> summarise(n_dir = n_distinct(paste(NombreLocal, DireccionLocal)), .groups = "drop")
-  loc <- loc |> mutate(p5 = paste(Eleccion, round(Latitud_IDE, 5), round(Longitud_IDE, 5))) |>
-    left_join(comp, by = "p5") |>
-    mutate(punto_compartido = coalesce(n_dir, 0L) >= 3,
-           a_corregir = is.na(Latitud_IDE) | !startsWith(prec, "ALTA") | punto_compartido)
-
-  sel <- if (prueba) loc |> filter(startsWith(prec, "ALTA"), !punto_compartido) else loc |> filter(a_corregir)
-  dirs_u <- sel |>
-    group_by(Departamento, Localidad, NombreLocal, DireccionLocal) |>
-    summarise(LocalRaw = first(LocalRaw), elecciones = paste(sort(unique(Eleccion)), collapse = ", "),
-              filas = n(), circuitos = sum(CantidadCircuitos), habilitados = sum(TotalHabilitados),
-              lat_ide = first(Latitud_IDE), lon_ide = first(Longitud_IDE), precision_ide = first(Precision_IDE),
-              punto_compartido = any(punto_compartido), .groups = "drop")
-  if (prueba) { set.seed(1); dirs_u <- dirs_u |> slice_sample(n = min(600, nrow(dirs_u))) }
-
-  # Texto a geocodificar: la dirección, o el último tramo del nombre; correcciones a mano
-  dirs_u <- dirs_u |> mutate(
-    texto = ifelse(!is.na(DireccionLocal) & trimws(DireccionLocal) != "", DireccionLocal,
-                   map_chr(NombreLocal, direccion_en_nombre)),
-    nota_manual = NA_character_)
-  if (file.exists(ARCH$manual) && !prueba) {
-    man <- read_csv(ARCH$manual, show_col_types = FALSE, col_types = cols(.default = "c")) |>
-      filter(!is.na(direccion_alternativa), trimws(direccion_alternativa) != "")
-    k_d <- paste(dirs_u$Departamento, dirs_u$NombreLocal, coalesce(dirs_u$DireccionLocal, ""))
-    k_m <- paste(man$Departamento, man$NombreLocal, coalesce(man$DireccionLocal, ""))
-    i <- match(k_m, k_d); ok <- !is.na(i)
-    dirs_u$texto[i[ok]] <- man$direccion_alternativa[ok]
-    dirs_u$nota_manual[i[ok]] <- man$nota[ok]
-    if (any(!ok)) message("  ", sum(!ok), " correcciones manuales no coinciden con ningún local a corregir")
-  }
-
+# Geocodifica con el padrón de direcciones cada fila de `dirs_u` (columnas
+# Departamento, Localidad, texto, lat_ide, lon_ide, precision_ide). Devuelve
+# una fila por dirección: lat_nueva, lon_nueva, metodo_geo, calle y esquina
+# oficiales, zona. La usa también scripts/validar_ubicaciones.R.
+geocodificar_padron <- function(dirs_u) {
   if (!file.exists(ARCH$direcciones))
     stop("Falta ", ARCH$direcciones, ". No se versiona (licencia de la fuente): generarlo con ",
          "scripts/bajar_direcciones_overture.py y scripts/localidad_direcciones.R (ver scripts/README.md).")
@@ -469,7 +436,49 @@ regeocodificar <- function(prueba = FALSE) {
     res[[i]] <- g |> mutate(zona = tipo_zona)
     if (i %% 250 == 0) message("  ", i)
   }
-  dirs_u <- bind_cols(dirs_u, bind_rows(res)) |>
+  bind_rows(res)
+}
+
+regeocodificar <- function(prueba = FALSE) {
+  ll <- leer_locales()
+  loc <- ll$loc |> mutate(prec = coalesce(Precision_IDE, "SIN DATO"))
+
+  # Puntos que comparten 3+ locales de dirección distinta en la misma elección
+  comp <- loc |> filter(!is.na(Latitud_IDE)) |>
+    mutate(p5 = paste(Eleccion, round(Latitud_IDE, 5), round(Longitud_IDE, 5))) |>
+    group_by(p5) |> summarise(n_dir = n_distinct(paste(NombreLocal, DireccionLocal)), .groups = "drop")
+  loc <- loc |> mutate(p5 = paste(Eleccion, round(Latitud_IDE, 5), round(Longitud_IDE, 5))) |>
+    left_join(comp, by = "p5") |>
+    mutate(punto_compartido = coalesce(n_dir, 0L) >= 3,
+           a_corregir = is.na(Latitud_IDE) | !startsWith(prec, "ALTA") | punto_compartido)
+
+  sel <- if (prueba) loc |> filter(startsWith(prec, "ALTA"), !punto_compartido) else loc |> filter(a_corregir)
+  dirs_u <- sel |>
+    group_by(Departamento, Localidad, NombreLocal, DireccionLocal) |>
+    summarise(LocalRaw = first(LocalRaw), elecciones = paste(sort(unique(Eleccion)), collapse = ", "),
+              filas = n(), circuitos = sum(CantidadCircuitos), habilitados = sum(TotalHabilitados),
+              lat_ide = first(Latitud_IDE), lon_ide = first(Longitud_IDE), precision_ide = first(Precision_IDE),
+              punto_compartido = any(punto_compartido), .groups = "drop")
+  if (prueba) { set.seed(1); dirs_u <- dirs_u |> slice_sample(n = min(600, nrow(dirs_u))) }
+
+  # Texto a geocodificar: la dirección, o el último tramo del nombre; correcciones a mano
+  dirs_u <- dirs_u |> mutate(
+    texto = ifelse(!is.na(DireccionLocal) & trimws(DireccionLocal) != "", DireccionLocal,
+                   map_chr(NombreLocal, direccion_en_nombre)),
+    nota_manual = NA_character_)
+  if (file.exists(ARCH$manual) && !prueba) {
+    man <- read_csv(ARCH$manual, show_col_types = FALSE, col_types = cols(.default = "c")) |>
+      filter(!is.na(direccion_alternativa), trimws(direccion_alternativa) != "")
+    k_d <- paste(dirs_u$Departamento, dirs_u$NombreLocal, coalesce(dirs_u$DireccionLocal, ""))
+    k_m <- paste(man$Departamento, man$NombreLocal, coalesce(man$DireccionLocal, ""))
+    i <- match(k_m, k_d); ok <- !is.na(i)
+    dirs_u$texto[i[ok]] <- man$direccion_alternativa[ok]
+    dirs_u$nota_manual[i[ok]] <- man$nota[ok]
+    if (any(!ok)) message("  ", sum(!ok), " correcciones manuales no coinciden con ningún local a corregir")
+  }
+
+  res <- geocodificar_padron(dirs_u)
+  dirs_u <- bind_cols(dirs_u, res) |>
     mutate(metodo_geo = ifelse(is.na(nota_manual), metodo_geo,
                                paste0(metodo_geo, " [dirección corregida a mano: ", nota_manual, "]")),
            distancia_al_ide_m = round(dist_m(lon_nueva, lat_nueva, lon_ide, lat_ide)))

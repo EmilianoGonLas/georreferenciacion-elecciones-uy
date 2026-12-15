@@ -56,8 +56,10 @@ function(input, output, session) {
     if (input$min_hab > 0) {
       d <- d[!is.na(d$TotalHabilitados) & d$TotalHabilitados >= input$min_hab, ]
     }
-    if (isTRUE(input$solo_precisos)) {
-      d <- d[grepl("^ALTA|^MEDIA", d$Precision), ]
+    if (identical(input$filtro_ubic, "precisas")) {
+      d <- d[confianza_de(d) %in% c("Confirmada", "Una fuente", "En duda"), ]
+    } else if (identical(input$filtro_ubic, "confirmadas")) {
+      d <- d[confianza_de(d) %in% "Confirmada", ]
     }
     d
   }
@@ -90,7 +92,8 @@ function(input, output, session) {
                  NombreLocal = lb$NombreLocal, Localidad = lb$Localidad,
                  DepartamentoNombre = lb$DepartamentoNombre,
                  Latitud = lb$Latitud, Longitud = lb$Longitud,
-                 Precision = lb$Precision, TotalHabilitados = lb$TotalHabilitados,
+                 Precision = lb$Precision, Confianza = confianza_de(lb),
+                 TotalHabilitados = lb$TotalHabilitados,
                  TotalVotosEmitidos = lb$TotalVotosEmitidos),
       by = "LocalMaestroID")
 
@@ -122,16 +125,18 @@ function(input, output, session) {
                                  " ", input$anio_a, "→", input$anio_b, " (pp)"))
   })
 
-  # Avisa cuanto del mapa son puntos aproximados: la geocodificacion por centro
-  # de localidad apila muchos locales en un mismo punto.
+  # Cuánto del mapa está confirmado por dos fuentes, en duda o aproximado
+  # (ver scripts/validar_ubicaciones.R). Los aproximados se apilan en el centro
+  # de su localidad.
   output$aviso_precision <- renderUI({
     d <- datos_mapa()
-    if (!nrow(d) || isTRUE(input$solo_precisos)) return(NULL)
-    aprox <- grepl("^BAJA|^MUY BAJA", d$Precision)
-    if (!any(aprox)) return(NULL)
-    p("Atencion: ", span(style = "font-weight:600", fmt_pct(100 * mean(aprox))),
-      " de los puntos tienen coordenada aproximada (centro de localidad) y ",
-      "pueden estar apilados o lejos del local real.",
+    if (!nrow(d)) return(NULL)
+    cf <- factor(confianza_de(d), levels = NIVELES_CONFIANZA)
+    pct <- 100 * prop.table(table(cf))
+    txt <- c(Confirmada = " confirmados por dos fuentes", `Una fuente` = " con una sola fuente",
+             `En duda` = " en duda", Aproximada = " aproximados (centro de localidad o de calle)")
+    partes <- paste0(fmt_pct(pct[pct > 0]), txt[names(pct)[pct > 0]])
+    p(paste0("Ubicación de los puntos: ", paste(partes, collapse = ", "), "."),
       class = "nota", style = "margin-top:-6px")
   })
 
@@ -345,7 +350,7 @@ function(input, output, session) {
     }
     cols <- c(cols_id, "TotalHabilitados", "TotalVotosEmitidos",
               "PctParticipacionPropios", "LemaGanador", "MargenGanadorPct",
-              paste0("Pct_", sub("^Votos_", "", head(lem, 3))))
+              paste0("Pct_", sub("^Votos_", "", head(lem, 3))), "Confianza")
     if (input$eleccion == ELECCION_CON_PLEBISCITO) cols <- c(cols, "PctSiArt11", "PctSiArt67")
     cols <- intersect(cols, names(d))
 

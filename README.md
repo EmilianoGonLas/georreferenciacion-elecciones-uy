@@ -4,7 +4,7 @@ Dataset **georreferenciado y verificado** de las tres elecciones nacionales
 uruguayas **por local de votación** (7.755 puntos, 886 locales presentes en las
 tres elecciones), con los scripts que lo construyen y un **visor Shiny** propio.
 
-🔗 **Visor en vivo:** https://emilianogonzalez.shinyapps.io/elecciones-uruguay-circuitos/
+🔗 **Visor en vivo:** https://01a27539-26fa-034d-a809-787709b244ca.share.connect.posit.cloud/ (Posit Connect Cloud, se actualiza solo con cada cambio en `master`)
 
 ![Visor georreferenciado — lema ganador por local de votación, 2024](docs/img/01_mapa_nacional.png)
 
@@ -23,6 +23,7 @@ dimensionado por habilitados. Zoom a Montevideo:
 | Control de calidad de las coordenadas | — | 4 chequeos, con los errores corregidos |
 | Locales mal ubicados por el geocodificador | — | 1.201 direcciones re-ubicadas con los padrones de direcciones de las intendencias (Montevideo: 700 de 705) |
 | Escuelas, liceos y UTU | — | en el punto oficial de ANEP: unos 1.350 locales por elección, el 60% de los habilitados |
+| Confianza de cada ubicación | — | contrastada con cuatro fuentes; en 2024 el 70% de los habilitados vota en un local que dos fuentes ubican en el mismo lugar |
 | Verificación contra el escrutinio oficial | — | exacta en las tres elecciones |
 
 | | 2014 | 2019 | 2024 |
@@ -51,8 +52,8 @@ bajado), los genera desde los CSV versionados en el primer arranque.
 
 Modos: lema ganador · % de un lema · **balotaje (2ª vuelta)** · plebiscitos 2024 ·
 participación y otros indicadores · **comparar dos elecciones** (exploratorio,
-con la salvedad de arriba). Filtros por departamento, mínimo de habilitados y precisión de la
-coordenada. Tabla y ranking descargables.
+con la salvedad de arriba). Filtros por departamento, mínimo de habilitados y confianza de la
+ubicación (ver *Validación de las ubicaciones*). Tabla y ranking descargables.
 
 ![Balotaje 2024 por local — ganador de la segunda vuelta](docs/img/03_balotaje.png)
 
@@ -212,6 +213,80 @@ agrega en `data/regeo_correcciones_manuales.csv` con las columnas `lat` y
 `regeocodificar_padron.R --write`. El detalle de cada emparejamiento con ANEP,
 con el motivo cuando no se pudo, está en `data/qa_centros_anep.csv`.
 
+## Validación de las ubicaciones (diciembre 2026)
+
+Conocer bien un lugar alcanza para ver si un punto está mal, pero no para
+confiar en los demás. Para eso `scripts/validar_ubicaciones.R` compara el punto
+de cada local con todas las fuentes que lo pueden ubicar por su cuenta:
+
+| Fuente | Cómo ubica el local | ¿Usa la dirección del plan? |
+|---|---|---|
+| ANEP | punto oficial del centro educativo | no |
+| Padrón | la dirección del plan en los puntos de dirección de la intendencia (número de puerta o esquina) | sí |
+| IDE | el geocodificador de IDE Uruguay, solo con precisión ALTA y sin punto compartido | sí |
+| Overture | un lugar de Overture Maps (Meta, Microsoft, Foursquare...) con el mismo nombre, sin ambigüedad | no |
+
+**Cuánto coinciden las fuentes entre sí** (un local por fila, sin repetir elecciones):
+
+| Par de fuentes | Locales | Mediana | Percentil 90 | A menos de 300 m | A más de 1 km |
+|---|---|---|---|---|---|
+| ANEP – padrón | 1.199 | 48 m | 207 m | 92,7% | 1,9% |
+| ANEP – IDE | 1.047 | 57 m | 503 m | 85,7% | 5,5% |
+| ANEP – Overture | 614 | 27 m | 558 m | 85,5% | 7,3% |
+| Padrón – IDE | 1.587 | 31 m | 129 m | 94,8% | 3,6% |
+| Padrón – Overture | 822 | 43 m | 2.130 m | 77,7% | 14,0% |
+| IDE – Overture | 595 | 64 m | 1.826 m | 75,6% | 13,3% |
+
+Dos fuentes independientes solo coinciden de casualidad si las dos aciertan,
+así que el acuerdo es un piso para la precisión de cada una: ANEP y el padrón,
+que no comparten nada, caen a menos de 300 m en el 93% de las escuelas y liceos.
+El padrón e IDE coinciden más, pero los dos geocodifican la misma dirección y
+pueden compartir datos de las intendencias: su acuerdo dice que la dirección se
+leyó bien, no que la dirección del plan sea la del local. Overture tiene más
+errores (un mismo nombre puede ser otra sede), por eso solo se usa para
+confirmar.
+
+**Confianza de cada local.** Con esas distancias cada local queda en un nivel,
+en las columnas `Confianza` y `ConfianzaDetalle` de los CSV del visor:
+
+- **Confirmada**: otra fuente, distinta de la que dio el punto, está a menos
+  de 300 m (o es una corrección manual verificada).
+- **Una fuente**: punto preciso, pero ninguna otra fuente lo ubica, o la más
+  cercana está entre 300 m y 1 km.
+- **En duda**: punto preciso, pero las otras fuentes (ANEP, padrón o IDE) lo
+  ponen a más de 1 km y ninguna lo confirma. Dice que las fuentes no coinciden,
+  no cuál está mal: en varios casos la que falla es la otra (IDE pone una
+  escuela de Cerro Largo a 120 km).
+- **Aproximada**: centro de la localidad o de la calle (`Precision` BAJA o
+  MEDIA), o sin punto.
+
+| Locales (y % de habilitados) | 2014 | 2019 | 2024 |
+|---|---|---|---|
+| Confirmada | 1.074 (54,6%) | 1.086 (54,5%) | 1.507 (70,4%) |
+| · por ANEP u Overture, que no usan la dirección | 846 (47,4%) | 856 (47,4%) | 1.050 (58,1%) |
+| · solo por padrón e IDE | 227 (7,1%) | 229 (7,0%) | 456 (12,2%) |
+| Una fuente | 1.103 (35,8%) | 1.160 (35,8%) | 829 (24,9%) |
+| En duda | 21 (0,6%) | 21 (0,6%) | 38 (1,6%) |
+| Aproximada | 417 (9,0%) | 439 (9,0%) | 147 (3,0%) |
+
+En 2024 la mitad de los locales de *una fuente* (410 de 829) son escuelas
+rurales que solo están en ANEP, la fuente que mejor coincide con las demás; el
+resto son locales que no son centros educativos (clubes, salones, oficinas)
+ubicados solo por su dirección.
+
+En el visor, el selector *Ubicación de los locales* deja ver todas, sacar las
+aproximadas o quedarse solo con las confirmadas; la ventana de cada punto dice
+su nivel y a qué distancia lo ponen las otras fuentes, y la tabla trae la
+columna `Confianza`. Para análisis finos conviene correr todo con las
+confirmadas y comparar con el total como prueba de robustez.
+
+El detalle por local y elección (punto, fuente y distancia a cada una de las
+otras) está en `data/validacion_ubicaciones.csv`, y las dos tablas de arriba,
+por elección y por Montevideo e interior, en `data/validacion_resumen.csv`.
+Los locales *En duda* son los primeros para mirar a mano; una vez verificado, el
+punto se fija en `data/regeo_correcciones_manuales.csv` (columnas `lat` y `lon`)
+y queda confirmado.
+
 ## Advertencias de uso
 
 - **El plan circuital de 2014 no existe como archivo propio.** La Corte Electoral
@@ -225,8 +300,8 @@ con el motivo cuando no se pudo, está en `data/qa_centros_anep.csv`.
   entre 4% (2024) y 10% (2014, 2019) de los locales siguen en el centro de su
   localidad (`Precision` = BAJA) o sin coordenada, casi todos en el interior y
   casi todos locales que no son centros educativos (clubes, salones comunales,
-  oficinas): varios pueden compartir punto. Filtrar por `Precision` ALTA/MEDIA
-  para análisis finos.
+  oficinas): varios pueden compartir punto. Para análisis finos usar la
+  columna `Confianza` (ver *Validación de las ubicaciones*).
 - **Dos medidas de participación.** `PctParticipacion` supera el 100% en 90
   circuitos rurales que reciben muchos votos observados; para comparar entre
   circuitos usar `PctParticipacionPropios`.
@@ -251,3 +326,7 @@ tienen local físico y sus votos no se asignan a ningún local. El balotaje 2019
 - INE: cartografía de localidades del Censo 2023 (para asignar cada dirección a su localidad).
 - ANEP: centros educativos de DGEIP, DGES, DGETP y CFE con su ubicación (catálogo de
   datos abiertos, 20/11/2026, CC0).
+- Overture Maps Foundation: lugares (tema *places*, release 2026-11-18.0,
+  [CDLA-Permissive-2.0](https://cdla.dev/permissive-2-0/)), solo para validar las ubicaciones; no mueven
+  ningún punto. Los nombres de Overture en `data/validacion_ubicaciones.csv` (`overture_nombre`)
+  quedan bajo esa licencia.

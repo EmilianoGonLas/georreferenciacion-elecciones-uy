@@ -91,8 +91,11 @@ fluidPage(
       sliderInput("min_hab", "Mínimo de habilitados", min = 0, max = 1000,
                   value = 0, step = 50),
 
-      checkboxInput("solo_precisos",
-                    "Solo coordenadas de precisión alta o media", FALSE),
+      selectInput("filtro_ubic", "Ubicación de los locales",
+                  choices = c("Todas" = "todas",
+                              "Sin las aproximadas" = "precisas",
+                              "Solo las confirmadas por dos fuentes" = "confirmadas"),
+                  selected = "todas"),
       uiOutput("aviso_precision"),
 
       hr(),
