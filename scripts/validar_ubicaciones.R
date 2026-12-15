@@ -218,7 +218,7 @@ detalle <- function(fuente, precision, d_anep, d_padron, d_ide, d_overture, prec
                    paste0("Punto de ", nom[fuente]))
   fmt <- function(d, n) ifelse(is.na(d), NA_character_,
                                paste0(n, " a ", ifelse(d < 1000, paste0(round(d), " m"),
-                                                       paste0(format(round(d / 1000, 1), decimal.mark = ","), " km"))))
+                                                       paste0(sub(".", ",", sprintf("%.1f", d / 1000), fixed = TRUE), " km"))))
   otras <- cbind(fmt(d_anep, "ANEP"), fmt(d_padron, "padrón"), fmt(d_ide, "IDE"), fmt(d_overture, "Overture"))
   txt <- apply(otras, 1, function(x) paste(x[!is.na(x)], collapse = ", "))
   ifelse(nzchar(txt), paste0(origen, "; otras fuentes: ", txt), paste0(origen, "; ninguna otra fuente lo ubica"))

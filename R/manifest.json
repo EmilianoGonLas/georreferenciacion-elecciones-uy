@@ -2840,10 +2840,10 @@
   },
   "files": {
     "data/circuitos_todos.csv": {
-      "checksum": "212297a8010342b28d702de03c874eed"
+      "checksum": "491949b91d2f53b6fbeb414a35537750"
     },
     "data/locales_todos.csv": {
-      "checksum": "fdd44af6e2592347e0fd0212d7687e10"
+      "checksum": "9bc967b6a584504e202726694be5f1c1"
     },
     "global.R": {
       "checksum": "94b88ef4b7704b3e8a6643145c58fffa"
