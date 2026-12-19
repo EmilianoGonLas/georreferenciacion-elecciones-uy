@@ -220,8 +220,18 @@ function(input, output, session) {
       setView(lng = -56.0, lat = -32.8, zoom = 7)
   })
 
+  # Zoom del mapa, reducido a "sin despliegue" (0) o el zoom en sí cuando ya
+  # alcanza para separar los circuitos de un local. reactiveVal solo avisa si
+  # el valor cambia: acercarse de 7 a 10 no redibuja nada.
+  zoom_despliegue <- reactiveVal(0)
+  marcadores <- reactiveVal(NULL)   # lo que está dibujado, para armar el popup al clic
+  observeEvent(input$mapa_zoom, {
+    z <- input$mapa_zoom
+    zoom_despliegue(if (is.null(z) || z < ZOOM_DESPLIEGUE) 0 else z)
+  })
+
   observe({
-    proxy <- leafletProxy("mapa") |> clearMarkers() |> clearControls()
+    proxy <- leafletProxy("mapa") |> clearMarkers() |> clearControls() |> clearPopups()
 
     # ---- modo comparacion
     if (input$modo == "swing") {
@@ -323,14 +333,53 @@ function(input, output, session) {
         paste0(ifelse(is.na(d$BalGanador), "s/d", d$BalGanador), " ", fmt_pct(d$PctBal_FA))
       else fmt_valor(d[[var]], var))
 
+    # El popup se arma recién al hacer clic (ver mapa_marker_click): con miles
+    # de circuitos, mandarlos todos juntos eran ~25 MB por redibujo.
+    es_circ <- input$nivel == "circuito"
+    marcadores(list(d = d, var = var, lem = lem, modo = input$modo,
+                    eleccion = input$eleccion, titulo = etiqueta_activa(),
+                    es_circ = es_circ))
+
+    if (es_circ) {
+      z <- zoom_despliegue()
+      d <- desplegar_circuitos(d, z, radios)
+      if (z > 0) {
+        # el centro del local, para ver de dónde sale cada anillo
+        centros <- unique(datos_mapa()[, c("LocalKeyAnio", "Latitud", "Longitud")])
+        proxy <- proxy |>
+          addCircleMarkers(lng = centros$Longitud, lat = centros$Latitud, radius = 2,
+                           stroke = FALSE, fillColor = "#333333", fillOpacity = .7)
+      }
+    }
+
     proxy |>
       addCircleMarkers(
         lng = d$Longitud, lat = d$Latitud,
         radius = radios, color = "#333333", weight = .5, opacity = .6,
         fillColor = cols, fillOpacity = .85,
         label = etiquetas,
-        popup = if (input$modo == "balotaje") popup_balotaje(d) else popup_html(d, lem),
-        popupOptions = popupOptions(maxWidth = 340))
+        layerId = as.character(seq_len(nrow(d))))
+  })
+
+  observeEvent(input$mapa_marker_click, {
+    ev <- input$mapa_marker_click
+    m <- marcadores()
+    i <- suppressWarnings(as.integer(ev$id))
+    if (is.null(m) || is.null(ev$id) || is.na(i) || i > nrow(m$d)) return()
+    fila <- m$d[i, , drop = FALSE]
+    circ_e <- circuitos[circuitos$Eleccion == m$eleccion, ]
+    extra <- tabla_circuitos_local(
+      circ_e, fila$LocalKeyAnio,
+      var = if (!is.null(m$var) && m$var %in% names(circ_e)) m$var else NULL,
+      titulo_var = m$titulo,
+      crv_sel = if (m$es_circ) fila$CRV else NULL)
+    html <- if (m$modo == "balotaje")
+              paste0(if (m$es_circ) paste0("<b>Circuito ", fila$CRV, "</b>") else "",
+                     popup_balotaje(fila), extra)
+            else popup_html(fila, m$lem, extra)
+    leafletProxy("mapa") |> clearPopups() |>
+      addPopups(lng = ev$lng, lat = ev$lat, popup = html,
+                options = popupOptions(maxWidth = 360, maxHeight = 420))
   })
 
   # --- Tabla ------------------------------------------------------------------

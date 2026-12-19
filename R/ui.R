@@ -38,6 +38,12 @@ fluidPage(
       radioButtons("nivel", "Unidad de análisis",
                    choices = c("Local de votación" = "local", "Circuito" = "circuito"),
                    selected = "local", inline = TRUE),
+      conditionalPanel("input.nivel == 'circuito'",
+                       p(class = "nota", style = "margin-top:-6px",
+                         "Los circuitos de un mismo local comparten ubicación. ",
+                         "Acercate al barrio y se abren en un anillo alrededor del local ",
+                         "(en orden de número, desde arriba y en sentido horario). ",
+                         "Al pinchar un punto ves todos los circuitos de ese local.")),
 
       radioButtons("modo", "Que pintar en el mapa",
                    choices = c("Lema ganador"     = "ganador",

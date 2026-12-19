@@ -154,6 +154,76 @@ radio_por_votos <- function(v) {
   scales::rescale(sqrt(v), to = c(3, 13), from = c(0, sqrt(mx)))
 }
 
+#' Modo circuito: los circuitos de un mismo local comparten la coordenada y
+#' quedan encimados. Desde ZOOM_DESPLIEGUE se reparten en un anillo alrededor
+#' del local, en orden de número de circuito (sentido horario desde el norte).
+#' El radio del anillo se fija en píxeles y se pasa a metros según el zoom, así
+#' el anillo se ve del mismo tamaño en pantalla a cualquier acercamiento.
+ZOOM_DESPLIEGUE <- 13
+desplegar_circuitos <- function(d, zoom, radios) {
+  if (is.null(zoom) || zoom < ZOOM_DESPLIEGUE || !nrow(d)) return(d)
+  clave <- ifelse(is.na(d$LocalKeyAnio), paste(d$Latitud, d$Longitud), d$LocalKeyAnio)
+  idx <- seq_len(nrow(d))
+  o <- order(clave, as.numeric(d$CRV))
+  pos <- integer(nrow(d))
+  pos[o] <- ave(o, clave[o], FUN = seq_along)
+  n  <- ave(idx, clave, FUN = length)
+  rm <- ave(radios, clave, FUN = max)
+  r_px <- ifelse(n > 1, pmax(2 * rm + 4, n * (2 * rm + 3) / (2 * pi)), 0)
+  cos_lat <- cos(d$Latitud * pi / 180)
+  r_m <- r_px * 156543.03 * cos_lat / 2^zoom
+  th <- 2 * pi * (pos - 1) / n
+  d$Latitud  <- d$Latitud  + r_m * cos(th) / 111320
+  d$Longitud <- d$Longitud + r_m * sin(th) / (111320 * cos_lat)
+  d
+}
+
+#' Tabla chica con todos los circuitos del local, para el popup (de un local o
+#' de cualquiera de sus circuitos). `circ` son los circuitos de la elección sin
+#' filtrar; `var` la variable del mapa (NULL en "lema ganador"); `crv_sel`
+#' marca en negrita el circuito clickeado. Devuelve "" si el local tiene uno solo.
+tabla_circuitos_local <- function(circ, claves, var, titulo_var, crv_sel = NULL) {
+  out <- rep("", length(claves))
+  ok <- !is.na(claves)
+  if (!any(ok)) return(out)
+  circ <- circ[!is.na(circ$LocalKeyAnio) & circ$LocalKeyAnio %in% claves[ok], ]
+  if (!nrow(circ)) return(out)
+  circ <- circ[order(circ$LocalKeyAnio, as.numeric(circ$CRV)), ]
+  if (is.null(var)) {
+    celda <- paste0("<span style='display:inline-block;width:9px;height:9px;border-radius:2px;background:",
+                    color_lema(circ$LemaGanador), "'></span> ",
+                    ifelse(is.na(circ$LemaGanador), "s/d", esc(circ$LemaGanador)))
+  } else {
+    v <- circ[[var]]
+    mx <- suppressWarnings(max(abs(v), na.rm = TRUE))
+    w <- if (is.finite(mx) && mx > 0) round(50 * pmax(v, 0) / mx) else rep(0, length(v))
+    w[is.na(w)] <- 0
+    celda <- paste0("<span style='display:inline-block;width:", w,
+                    "px;height:8px;background:#5b6b7f;border-radius:1px;margin-right:4px'></span>",
+                    fmt_valor(v, var))
+  }
+  grupos <- split(seq_len(nrow(circ)), circ$LocalKeyAnio)
+  for (i in which(ok)) {
+    g <- grupos[[as.character(claves[i])]]
+    if (length(g) < 2) next
+    negrita <- if (!is.null(crv_sel)) as.character(circ$CRV[g]) == as.character(crv_sel[i]) else rep(FALSE, length(g))
+    est <- ifelse(negrita, "font-weight:700;background:#eef3fa", "")
+    out[i] <- paste0(
+      "<hr style='margin:6px 0;border:0;border-top:1px solid #ddd'/>",
+      "<span style='font-size:11px;color:#444'><b>Circuitos de este local</b> &middot; ",
+      esc(titulo_var), "</span>",
+      "<table style='border-collapse:collapse;font-size:11px;margin-top:3px'>",
+      "<tr style='color:#888'><td style='padding:0 8px 0 0'>Circ.</td>",
+      "<td style='padding:0 8px 0 0;text-align:right'>Habil.</td><td></td></tr>",
+      paste0("<tr style='", est, "'><td style='padding:1px 8px 1px 2px'>", circ$CRV[g], "</td>",
+             "<td style='padding:1px 8px 1px 0;text-align:right'>", fmt_n(circ$TotalHabilitados[g]), "</td>",
+             "<td style='padding:1px 2px 1px 0;white-space:nowrap'>", celda[g], "</td></tr>",
+             collapse = ""),
+      "</table>")
+  }
+  out
+}
+
 #' Limites robustos: los circuitos chicos producen porcentajes extremos que
 #' aplastan la escala de color. Se recortan los percentiles 2 y 98.
 limites_robustos <- function(v, p = 0.02) {
@@ -272,7 +342,8 @@ linea_ubicacion <- function(d) {
 #' Popup con el detalle de un local
 esc <- htmltools::htmlEscape
 
-popup_html <- function(d, lemas) {
+popup_html <- function(d, lemas, extra = "") {
+  es_circuito <- !"CantidadCircuitos" %in% names(d)
   pct_cols <- paste0("Pct_", sub("^Votos_", "", lemas))
   etiquetas <- etiqueta_lema(lemas)
 
@@ -309,15 +380,18 @@ popup_html <- function(d, lemas) {
 
   paste0(
     "<div style='font-family:system-ui,sans-serif;font-size:12px;min-width:250px'>",
+    if (es_circuito) paste0("<b>Circuito ", d$CRV, "</b> &middot; ") else "",
     "<b>", esc(d$NombreLocal), "</b> <span style='color:#888'>(", d$Eleccion, ")</span><br/>",
-    "<span style='color:#666'>", esc(d$Localidad), ", ", esc(d$DepartamentoNombre), "</span><br/>",
-    "<span style='color:#666'>Circuitos: ", d$CantidadCircuitos, "</span>",
+    "<span style='color:#666'>", esc(d$Localidad), ", ", esc(d$DepartamentoNombre), "</span>",
+    if (es_circuito) "" else paste0("<br/><span style='color:#666'>Circuitos: ", d$CantidadCircuitos, "</span>"),
     "<hr style='margin:6px 0;border:0;border-top:1px solid #ddd'/>",
     "Habilitados: <b>", fmt_n(d$TotalHabilitados), "</b> &middot; ",
     "Emitidos: <b>", fmt_n(d$TotalVotosEmitidos), "</b><br/>",
     "Participacion (propios): <b>", fmt_pct(d$PctParticipacionPropios), "</b><br/>",
     "En blanco: ", fmt_pct(d$PctEnBlanco), " &middot; Anulados: ", fmt_pct(d$PctAnulados),
-    filas, pleb, edad,
+    edad, extra,
+    "<hr style='margin:6px 0;border:0;border-top:1px solid #ddd'/>",
+    filas, pleb,
     linea_ubicacion(d), "</div>")
 }
 
