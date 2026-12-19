@@ -110,6 +110,7 @@ function(input, output, session) {
            "lema"       = paste0("Pct_", sub("^Votos_", "", input$lema)),
            "balotaje"   = "PctBal_FA",
            "plebiscito" = input$pleb,
+           "edad"       = input$edad_var,
            "indicador"  = input$indicador,
            "swing"      = "swing")
   })
@@ -120,6 +121,8 @@ function(input, output, session) {
            "lema"       = paste0("% ", etiqueta_lema(input$lema)),
            "balotaje"   = "% Frente Amplio (balotaje)",
            "plebiscito" = names(PLEBISCITOS)[PLEBISCITOS == input$pleb],
+           "edad"       = paste0(names(EDAD_VARS)[EDAD_VARS == input$edad_var],
+                                 " (estimado)"),
            "indicador"  = names(INDICADORES)[INDICADORES == input$indicador],
            "swing"      = paste0("Cambio ", etiqueta_lema(input$lema_swing),
                                  " ", input$anio_a, "→", input$anio_b, " (pp)"))
@@ -191,7 +194,16 @@ function(input, output, session) {
           div(class = "v", fmt_pct(ifelse(hab > 0, 100 * emi / hab, NA)))),
       div(class = "kpi", div(class = "l", "Más votado"),
           div(class = "v", style = paste0("color:", color_lema(gan)), gan),
-          div(class = "l", fmt_pct(gpct), " de los votos a lemas"))
+          div(class = "l", fmt_pct(gpct), " de los votos a lemas")),
+      if (input$modo == "edad") {
+        var <- input$edad_var
+        ok <- !is.na(d[[var]]) & !is.na(d$TotalHabilitados)
+        val_sel <- if (any(ok)) stats::weighted.mean(d[[var]][ok], d$TotalHabilitados[ok]) else NA
+        pais <- promedio_nacional[[as.character(input$eleccion)]][[var]]
+        div(class = "kpi", div(class = "l", names(EDAD_VARS)[EDAD_VARS == var], " (selección)"),
+            div(class = "v", fmt_valor(val_sel, var)),
+            div(class = "l", "país: ", fmt_valor(pais, var)))
+      }
     )
   })
 
@@ -263,6 +275,16 @@ function(input, output, session) {
           addLegend("bottomright", colors = "#9e9e9e",
                     labels = paste0("Sin datos para ", input$eleccion),
                     title = etiqueta_activa(), opacity = .9)
+      } else if (isTRUE(input$relativo) && input$modo == "edad") {
+        centro <- promedio_nacional[[as.character(input$eleccion)]][[var]]
+        if (is.null(centro) || is.na(centro)) centro <- stats::median(v, na.rm = TRUE)
+        esc_c <- escala_centrada(v, centro)
+        cols <- esc_c$pal(v)
+        proxy <- proxy |>
+          addLegend("bottomright", colors = esc_c$pal(esc_c$cortes),
+                    labels = paste0(fmt_valor(esc_c$cortes, var),
+                                    c("", "", " (país)", "", "")),
+                    title = etiqueta_activa(), opacity = .9)
       } else if (isTRUE(input$relativo)) {
         centro <- promedio_nacional[[as.character(input$eleccion)]][[var]]
         if (is.null(centro)) centro <- stats::median(v, na.rm = TRUE)
@@ -274,20 +296,22 @@ function(input, output, session) {
                     title = htmltools::HTML(paste0(
                       etiqueta_activa(),
                       "<br/><span style='font-weight:400;font-size:10px;color:#555'>",
-                      "pais ", input$eleccion, " = ", fmt_pct(centro), "</span>")),
-                    labFormat = labelFormat(suffix = "%"), opacity = .9)
+                      "pais ", input$eleccion, " = ", fmt_valor(centro, var), "</span>")),
+                    labFormat = labelFormat(suffix = sufijo_var(var)), opacity = .9)
       } else {
         lim <- limites_robustos(v)
         rampa <- if (input$modo == "lema") {
           rampa_lema(etiqueta_lema(input$lema))
         } else if (input$modo == "plebiscito") {
           c("#f7f7f7", "#762a83")
+        } else if (input$modo == "edad") {
+          RAMPA_EDAD[[var]]
         } else c("#f7f7f7", "#1f4fa3")
         pal <- colorNumeric(rampa, domain = lim, na.color = "#cccccc")
         cols <- pal(pmin(pmax(v, lim[1]), lim[2]))
         proxy <- proxy |>
           addLegend("bottomright", pal = pal, values = lim, title = etiqueta_activa(),
-                    labFormat = labelFormat(suffix = "%"), opacity = .9)
+                    labFormat = labelFormat(suffix = sufijo_var(var)), opacity = .9)
       }
     }
 
@@ -297,7 +321,7 @@ function(input, output, session) {
       if (input$modo == "ganador") ifelse(is.na(d$LemaGanador), "s/d", d$LemaGanador)
       else if (input$modo == "balotaje")
         paste0(ifelse(is.na(d$BalGanador), "s/d", d$BalGanador), " ", fmt_pct(d$PctBal_FA))
-      else fmt_pct(d[[var]]))
+      else fmt_valor(d[[var]], var))
 
     proxy |>
       addCircleMarkers(
@@ -352,12 +376,13 @@ function(input, output, session) {
               "PctParticipacionPropios", "LemaGanador", "MargenGanadorPct",
               paste0("Pct_", sub("^Votos_", "", head(lem, 3))), "Confianza")
     if (input$eleccion == ELECCION_CON_PLEBISCITO) cols <- c(cols, "PctSiArt11", "PctSiArt67")
+    if (input$eleccion %in% ELECCIONES_CON_EDAD) cols <- c(cols, EDAD_COLS)
     cols <- intersect(cols, names(d))
 
     datatable(d[cols], rownames = FALSE, filter = "top", extensions = "Buttons",
               options = list(pageLength = 15, scrollX = TRUE, dom = "Bfrtip",
                              buttons = c("copy", "csv"), language = DT_ES)) |>
-      formatRound(grep("^Pct|Margen", cols, value = TRUE), 1)
+      formatRound(grep("^Pct|Margen|^Edad", cols, value = TRUE), 1)
   })
 
   # --- Ranking ----------------------------------------------------------------

@@ -43,6 +43,25 @@ anular_plebiscito <- function(d) {
 locales   <- anular_plebiscito(locales)
 circuitos <- anular_plebiscito(circuitos)
 
+# --- Edad de los habilitados -------------------------------------------------
+# Estimación por circuito del proyecto "Edad por circuito" (estimador E2; ver
+# scripts/edad_circuitos_visor.R). Solo hay 2019 y 2024. Al local se le asigna
+# el promedio de sus circuitos ponderado por habilitados.
+EDAD_COLS <- c("EdadMedia", "Pct18_29", "Pct65mas")
+edad_circ <- leer_datos("edad_circuitos")
+circuitos <- dplyr::left_join(circuitos, edad_circ,
+                              by = c("Eleccion", "Departamento", "CRV"))
+edad_local <- circuitos |>
+  dplyr::filter(!is.na(EdadMedia), !is.na(LocalKeyAnio), !is.na(TotalHabilitados),
+                TotalHabilitados > 0) |>
+  dplyr::group_by(Eleccion, LocalKeyAnio) |>
+  dplyr::summarise(dplyr::across(dplyr::all_of(EDAD_COLS),
+                                 ~ stats::weighted.mean(.x, TotalHabilitados, na.rm = TRUE)),
+                   .groups = "drop")
+locales <- dplyr::left_join(locales, edad_local, by = c("Eleccion", "LocalKeyAnio"))
+rm(edad_circ, edad_local)
+ELECCIONES_CON_EDAD <- sort(unique(circuitos$Eleccion[!is.na(circuitos$EdadMedia)]))
+
 # --- Lemas -------------------------------------------------------------------
 # La lista se deduce de las columnas Votos_*, y ademas se calcula que lemas se
 # presentaron en cada eleccion: en 2014 no existian Cabildo Abierto ni Identidad
@@ -94,6 +113,12 @@ PLEBISCITOS <- c(
   "SI al Art. 67 - seguridad social"        = "PctSiArt67"
 )
 
+EDAD_VARS <- c(
+  "% de 18 a 29 años"  = "Pct18_29",
+  "Edad media"         = "EdadMedia",
+  "% de 65 años y más" = "Pct65mas"
+)
+
 # --- Utilidades --------------------------------------------------------------
 
 fmt_n <- function(x) {
@@ -106,6 +131,15 @@ fmt_pct <- function(x) {
          paste0(format(round(as.numeric(x), 1), nsmall = 1, decimal.mark = ",",
                        trim = TRUE), "%"))
 }
+fmt_anios <- function(x) {
+  ifelse(is.na(x), "s/d",
+         paste0(format(round(as.numeric(x), 1), nsmall = 1, decimal.mark = ",",
+                       trim = TRUE), " años"))
+}
+# La edad media va en años; el resto de las variables del mapa son porcentajes
+fmt_valor   <- function(x, var) if (identical(var, "EdadMedia")) fmt_anios(x) else fmt_pct(x)
+sufijo_var  <- function(var) if (identical(var, "EdadMedia")) " años" else "%"
+
 fmt_delta <- function(x) {
   ifelse(is.na(x), "s/d",
          paste0(ifelse(x > 0, "+", ""),
@@ -144,8 +178,34 @@ rampa_lema <- function(lema_nombre) {
   c("#f7f7f7", fin)
 }
 
+# Edad: verde para jóvenes, marrón para mayores (edad media y 65+)
+RAMPA_EDAD <- list(Pct18_29  = c("#f7fcf5", "#238b45"),
+                   EdadMedia = c("#fff5eb", "#8c2d04"),
+                   Pct65mas  = c("#fff5eb", "#8c2d04"))
+
 RAMPA_DIVERGENTE <- c("#b35806", "#e08214", "#fdb863", "#f7f7f7",
                       "#80cdc1", "#35978f", "#01665e")
+
+#' Escala divergente centrada en `centro` pero con los extremos reales de los
+#' datos. La simétrica (limites_simetricos) sirve cuando la distribución es
+#' pareja; con la edad, muy asimétrica, mostraba porcentajes negativos.
+#' Devuelve la función de color y los cortes para la leyenda.
+escala_centrada <- function(v, centro) {
+  lim <- limites_robustos(v)
+  lim <- c(min(lim[1], centro - 0.1), max(lim[2], centro + 0.1))
+  f_lo <- colorNumeric(RAMPA_DIVERGENTE[1:4], domain = c(lim[1], centro))
+  f_hi <- colorNumeric(RAMPA_DIVERGENTE[4:7], domain = c(centro, lim[2]))
+  pal <- function(x) {
+    x <- pmin(pmax(x, lim[1]), lim[2])
+    out <- rep("#cccccc", length(x))
+    ok <- !is.na(x)
+    out[ok & x <  centro] <- f_lo(x[ok & x <  centro])
+    out[ok & x >= centro] <- f_hi(x[ok & x >= centro])
+    out
+  }
+  cortes <- c(lim[1], (lim[1] + centro) / 2, centro, (centro + lim[2]) / 2, lim[2])
+  list(pal = pal, cortes = cortes)
+}
 
 # Valor nacional de cada variable, por eleccion: centro de la escala relativa
 promedio_nacional <- local({
@@ -170,6 +230,12 @@ promedio_nacional <- local({
     n[["PctAnulados"]] <- 100 * sum(d$TotalAnulados, na.rm = TRUE) / tot_emi
     n[["PctObservados"]] <- 100 * sum(d$TotalVotosObservados, na.rm = TRUE) / tot_emi
     n[["MargenGanadorPct"]] <- stats::median(d$MargenGanadorPct, na.rm = TRUE)
+    # edad: promedio del pais ponderado por habilitados (desde los circuitos)
+    dc <- circuitos[circuitos$Eleccion == a & !is.na(circuitos$EdadMedia), ]
+    for (ec in EDAD_COLS) {
+      n[[ec]] <- if (nrow(dc)) stats::weighted.mean(dc[[ec]], dc$TotalHabilitados,
+                                                    na.rm = TRUE) else NA
+    }
     out[[as.character(a)]] <- lapply(n, function(x) round(x, 1))
   }
   out
@@ -235,6 +301,12 @@ popup_html <- function(d, lemas) {
            "</b> &middot; SI Art. 67: <b>", fmt_pct(d$PctSiArt67), "</b></span><br/>")
   } else ""
 
+  edad <- ifelse(is.na(d$EdadMedia), "",
+    paste0("<hr style='margin:6px 0;border:0;border-top:1px solid #ddd'/>",
+           "<span style='font-size:11px'>Edad media estimada: <b>", fmt_anios(d$EdadMedia),
+           "</b> &middot; 18-29: <b>", fmt_pct(d$Pct18_29),
+           "</b> &middot; 65+: <b>", fmt_pct(d$Pct65mas), "</b></span><br/>"))
+
   paste0(
     "<div style='font-family:system-ui,sans-serif;font-size:12px;min-width:250px'>",
     "<b>", esc(d$NombreLocal), "</b> <span style='color:#888'>(", d$Eleccion, ")</span><br/>",
@@ -245,7 +317,7 @@ popup_html <- function(d, lemas) {
     "Emitidos: <b>", fmt_n(d$TotalVotosEmitidos), "</b><br/>",
     "Participacion (propios): <b>", fmt_pct(d$PctParticipacionPropios), "</b><br/>",
     "En blanco: ", fmt_pct(d$PctEnBlanco), " &middot; Anulados: ", fmt_pct(d$PctAnulados),
-    filas, pleb,
+    filas, pleb, edad,
     linea_ubicacion(d), "</div>")
 }
 

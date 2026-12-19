@@ -51,9 +51,17 @@ El visor lee `R/data/*.rds` si están; si no (por ejemplo en un clon recién
 bajado), los genera desde los CSV versionados en el primer arranque.
 
 Modos: lema ganador · % de un lema · **balotaje (2ª vuelta)** · plebiscitos 2024 ·
-participación y otros indicadores · **comparar dos elecciones** (exploratorio,
-con la salvedad de arriba). Filtros por departamento, mínimo de habilitados y confianza de la
-ubicación (ver *Validación de las ubicaciones*). Tabla y ranking descargables.
+**edad de los habilitados** (2019 y 2024) · participación y otros indicadores ·
+**comparar dos elecciones** (exploratorio, con la salvedad de arriba). Filtros por
+departamento, mínimo de habilitados y confianza de la ubicación (ver *Validación de las
+ubicaciones*). Tabla y ranking descargables.
+
+La capa de edad (edad media, % de 18 a 29 y % de 65 y más) es una **estimación** por
+circuito: sale del rango de credenciales de cada circuito en el plan circuital y de la
+estructura de edades del barrio o localidad en el Censo 2023 (estimador E2 del proyecto
+"Edad por circuito"). En el local se promedian sus circuitos por habilitados. Describe a
+los votantes del circuito, no al barrio del local. `R/data/edad_circuitos.csv` se regenera
+con `Rscript scripts/edad_circuitos_visor.R`.
 
 ![Balotaje 2024 por local — ganador de la segunda vuelta](docs/img/03_balotaje.png)
 
